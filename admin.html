@@ -22,17 +22,26 @@
     <main class="admin-main">
         <div class="admin-card" id="not-configured" style="display:none">
             <h2>اللوحة محتاجة تتوصل بقاعدة البيانات</h2>
-            <p>الملف <b>config.js</b> لسه من غير رابط المشروع والمفتاح العام، فاللوحة مش هتشتغل قبل ما يتكتبوا. الموقع نفسه شغال بالمحتوى الافتراضي.</p>
+            <p>اللوحة مش قادرة تبدأ. الموقع نفسه شغال، بس التعديل من اللوحة مش متاح لحد ما ده يتظبط.</p>
+            <p class="hint" id="diag"></p>
         </div>
 
         <div class="admin-card" id="auth-card" style="display:none">
             <h2>الدخول للوحة</h2>
-            <p>اكتب إيميلك، وهنبعتلك لينك دخول. مفيش باسورد في أي خطوة.</p>
+            <p>اكتب إيميلك، هنبعتلك كود من ست أرقام على الإيميل، تكتبه هنا وتدخل. مفيش باسورد في أي خطوة.</p>
             <label>الإيميل
                 <input id="email" type="email" dir="ltr" autocomplete="email">
             </label>
             <div>
-                <button class="btn-dark" type="button" id="send-link">ابعتلي لينك الدخول</button>
+                <button class="btn-dark" type="button" id="send-code">ابعتلي الكود</button>
+            </div>
+            <div id="code-step" style="display:none">
+                <label>الكود اللي في الإيميل
+                    <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" dir="ltr" placeholder="123456">
+                </label>
+                <div style="margin-top:10px">
+                    <button class="btn-dark" type="button" id="verify-code">ادخل</button>
+                </div>
             </div>
             <div class="status" id="auth-status"></div>
         </div>
@@ -108,7 +117,6 @@
 
     <script src="config.js"></script>
     <script src="defaults.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="admin.js"></script>
 </body>
 </html>
