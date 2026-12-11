@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+
+Sitemap: https://mohamedsabryhassan12-blip.github.io/adwaa-elsuez/sitemap.xml
