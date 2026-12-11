@@ -343,7 +343,7 @@
         }
         if (returned) {
             try { history.replaceState(null, '', panelUrl()); } catch (e) {}
-            showEditor(returned);
+            location.replace(panelUrl());
             return;
         }
 
