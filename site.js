@@ -110,6 +110,9 @@
                 el.remove();
             }
         });
+        document.querySelectorAll('[data-districts-section]').forEach(function (el) {
+            if (!districts.length) el.remove();
+        });
 
         // services
         var services = Array.isArray(content.services) ? content.services.filter(function (s) { return text(s && s.title); }) : [];
@@ -214,6 +217,32 @@
         script.type = 'application/ld+json';
         script.textContent = JSON.stringify(ld);
         document.head.appendChild(script);
+
+        // sticky mobile contact bar: only rendered when a number is saved, so it is never a dead button
+        var barNumber = digits(content.whatsapp);
+        var oldBar = document.querySelector('.contact-bar');
+        if (oldBar) oldBar.remove();
+        document.body.classList.remove('has-contact-bar');
+        if (barNumber) {
+            var bar = document.createElement('div');
+            bar.className = 'contact-bar';
+            bar.setAttribute('role', 'group');
+            bar.setAttribute('aria-label', 'تواصل سريع');
+            var call = document.createElement('a');
+            call.className = 'contact-bar-btn contact-bar-call';
+            call.href = 'tel:+' + barNumber;
+            call.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.2 1.1l-2.3 1.9z"/></svg><span>اتصال</span>';
+            var wabtn = document.createElement('a');
+            wabtn.className = 'contact-bar-btn contact-bar-wa';
+            wabtn.href = wa || ('https://wa.me/' + barNumber);
+            wabtn.rel = 'noopener';
+            wabtn.target = '_blank';
+            wabtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.1-.3 0-.5l-.7-1.6c-.1-.3-.3-.3-.5-.3h-.5c-.2 0-.5.1-.7.4-.3.3-.9 1-.9 2.3 0 1.3 1 2.6 1.1 2.8.1.2 1.8 2.9 4.5 3.9 2.2.8 2.6.7 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"/></svg><span>واتساب</span>';
+            bar.appendChild(call);
+            bar.appendChild(wabtn);
+            document.body.appendChild(bar);
+            document.body.classList.add('has-contact-bar');
+        }
 
         // mobile nav
         var toggle = document.querySelector('.nav-toggle');

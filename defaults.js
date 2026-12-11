@@ -6,7 +6,7 @@ window.ADWAA_DEFAULTS = {
     warranty: '',
     hours: '',
     night_calls: '',
-    districts: ['السويس', 'الأربعين', 'فيصل', 'عتاقة', 'الجناين'],
+    districts: [],
     services: [
         { key: 'taasis', title: 'تأسيس شقة أو فيلا', line: 'مسارات ومواسير وأسلاك ولوحة، بترتيب يسهّل الصيانة بعدين.', href: 'taasis.html' },
         { key: 'siyana', title: 'صيانة وأعطال', line: 'بنحدد سبب العطل قبل ما نغيّر أي حاجة.', href: 'siyana.html' },
