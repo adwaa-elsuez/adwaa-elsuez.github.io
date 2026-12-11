@@ -1,0 +1,16 @@
+# مصادر صور المقالات
+
+كل صورة في قسم المقالات صورة حقيقية بترخيص حر، مصدرها ويكيميديا كومنز، ومش صورة من شغل أضواء السويس.
+
+- **علامات إن كهربا شقتك محتاجة تأسيس** — File:USB power outlet with light switch, wiring visible.jpg · CC0 · Kurt Kaiser · CC0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AUSB_power_outlet_with_light_switch%2C_wiring_visible.jpg)
+- **إزاي تختار كهربائي في السويس** — File:Tools for electric works.JPG · CC BY-SA 3.0 · Dmitry G · CC BY-SA 3.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ATools_for_electric_works.JPG)
+- **تكلفة تأسيس كهرباء شقة: إيه اللي بيحدد السعر** — File:Eaton circuit breaker panel closed.JPG · CC BY-SA 3.0 · BrokenSphere · CC BY-SA 3.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AEaton_circuit_breaker_panel_closed.JPG)
+- **تأسيس الكهربا قبل المحارة: الترتيب اللي بيوفر عليك** — File:Drywall WITH AN OUTLET !.jpg · CC BY-SA 4.0 · MrBeastRapper · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ADrywall_WITH_AN_OUTLET_%21.jpg)
+- **القاطع بيفصل ليه؟ الأسباب والحل الصح** — File:Coloured Circuit Breaker Panel (1245142933).jpg · CC BY-SA 2.0 · Shawn from Airdrie, Canada · CC BY-SA 2.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AColoured_Circuit_Breaker_Panel_%281245142933%29.jpg)
+- **الفيشة والمفتاح بيسخنوا ليه؟ وامتى توقف استخدامهم** — File:Australian Dual Socket Outlet and LAN Wall Plate.jpg · CC BY-SA 4.0 · Fredquint · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AAustralian_Dual_Socket_Outlet_and_LAN_Wall_Plate.jpg)
+- **التأريض في البيت: إيه هو، وإزاي تعرف إنه موجود فعلاً** — File:CEE 7-3 european socket wiring - schuko polarity standard.jpg · CC BY-SA 4.0 · Electro-world-standard · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ACEE_7-3_european_socket_wiring_-_schuko_polarity_standard.jpg)
+- **كهربا الحمام والمطبخ: الأماكن اللي فيها مية** — File:Washbasins of the restrooms in Crowne Plaza Vientiane.jpg · CC BY-SA 4.0 · Basile Morin · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AWashbasins_of_the_restrooms_in_Crowne_Plaza_Vientiane.jpg)
+- **الدفاية في الشتا: إيه اللي يخليها آمنة في البيت** — File:White electric radiator.jpg · CC BY-SA 4.0 · Santeri Viinamäki · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AWhite_electric_radiator.jpg)
+- **دليل الإضاءة: لكل غرفة إضاءة مختلفة** — File:Warm light in the dining room (Unsplash).jpg · CC0 · eberhard grossgasteiger eberhardgross · CC0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AWarm_light_in_the_dining_room_%28Unsplash%29.jpg)
+- **تجهيز الكهربا للتكييف: إيه اللي بيتعمل قبل التركيب** — File:DAIKIN AIR CONDITIONER INDOOR UNIT (14).jpg · CC BY-SA 4.0 · Dinkun Chen · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ADAIKIN_AIR_CONDITIONER_INDOOR_UNIT_%2814%29.jpg)
+- **كهربا الشاليه في العين السخنة: الرطوبة والملوحة والصيف** — File:Power outlet on TH Liner.jpg · CC0 · Syced · CC0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3APower_outlet_on_TH_Liner.jpg)
