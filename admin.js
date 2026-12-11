@@ -3,12 +3,18 @@
 
     var CONFIG = window.ADWAA_CONFIG || {};
     var DEFAULTS = window.ADWAA_DEFAULTS || {};
-    var db = null;
-    var state = { content: null, session: null };
+    var TABLE = CONFIG.table || 'a11_site_content';
+    var BUCKET = CONFIG.bucket || 'a11-work-photos';
+    var STORE = 'a11_session_v1';
+    var state = { session: null, email: '' };
 
-    var $ = function (id) { return document.getElementById(id); };
+    function $(id) { return document.getElementById(id); }
+    function text(v) { return (v === null || v === undefined) ? '' : String(v).trim(); }
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
-    function status(el, message, kind) {
+    function api(path) { return String(CONFIG.supabaseUrl || '').replace(/\/$/, '') + path; }
+
+    function say(el, message, kind) {
         el.textContent = message;
         el.className = 'status show ' + (kind || 'ok');
     }
@@ -16,16 +22,139 @@
     function hide(el) { el.style.display = 'none'; }
     function show(el) { el.style.display = ''; }
 
-    function text(v) { return (v === null || v === undefined) ? '' : String(v).trim(); }
+    /* ---------- session ---------- */
 
-    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+    function saveSession(data) {
+        var session = {
+            access_token: data.access_token,
+            refresh_token: data.refresh_token,
+            expires_at: Date.now() + ((data.expires_in || 3600) * 1000) - 60000,
+            email: (data.user && data.user.email) || state.email
+        };
+        state.session = session;
+        try { localStorage.setItem(STORE, JSON.stringify(session)); } catch (e) {}
+        return session;
+    }
 
-    function merged(saved) {
-        var out = clone(DEFAULTS);
-        Object.keys(saved || {}).forEach(function (k) {
-            if (saved[k] !== null && saved[k] !== undefined) out[k] = saved[k];
+    function readStored() {
+        try {
+            var raw = localStorage.getItem(STORE);
+            if (!raw) return null;
+            var parsed = JSON.parse(raw);
+            if (!parsed || !parsed.access_token) return null;
+            return parsed;
+        } catch (e) { return null; }
+    }
+
+    function clearSession() {
+        state.session = null;
+        try { localStorage.removeItem(STORE); } catch (e) {}
+    }
+
+    function refreshSession(session) {
+        return fetch(api('/auth/v1/token?grant_type=refresh_token'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseAnonKey },
+            body: JSON.stringify({ refresh_token: session.refresh_token })
+        }).then(function (res) {
+            if (!res.ok) throw new Error('refresh ' + res.status);
+            return res.json();
+        }).then(function (data) { return saveSession(data); });
+    }
+
+    function validSession() {
+        var session = state.session;
+        if (!session) return Promise.reject(new Error('no session'));
+        if (session.expires_at && Date.now() < session.expires_at) return Promise.resolve(session);
+        return refreshSession(session);
+    }
+
+    /* ---------- auth without a library ---------- */
+
+    function sendCode(email) {
+        return fetch(api('/auth/v1/otp'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseAnonKey },
+            body: JSON.stringify({ email: email, create_user: true })
+        }).then(function (res) {
+            return res.text().then(function (body) {
+                if (!res.ok) throw new Error('otp ' + res.status + ' ' + body.slice(0, 200));
+                return true;
+            });
         });
-        return out;
+    }
+
+    function verifyCode(email, token) {
+        return fetch(api('/auth/v1/verify'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseAnonKey },
+            body: JSON.stringify({ type: 'email', email: email, token: token })
+        }).then(function (res) {
+            return res.text().then(function (body) {
+                if (!res.ok) throw new Error('verify ' + res.status + ' ' + body.slice(0, 200));
+                return saveSession(JSON.parse(body));
+            });
+        });
+    }
+
+    /* ---------- data ---------- */
+
+    function authHeaders(session, extra) {
+        var headers = {
+            apikey: CONFIG.supabaseAnonKey,
+            Authorization: 'Bearer ' + (session ? session.access_token : CONFIG.supabaseAnonKey)
+        };
+        Object.keys(extra || {}).forEach(function (k) { headers[k] = extra[k]; });
+        return headers;
+    }
+
+    function readContent(session) {
+        return fetch(api('/rest/v1/' + TABLE + '?id=eq.1&select=content'), {
+            headers: authHeaders(session)
+        }).then(function (res) {
+            if (!res.ok) throw new Error('read ' + res.status);
+            return res.json();
+        }).then(function (rows) {
+            return (Array.isArray(rows) && rows.length) ? (rows[0].content || null) : null;
+        });
+    }
+
+    function writeContent(session, content) {
+        return fetch(api('/rest/v1/' + TABLE + '?on_conflict=id'), {
+            method: 'POST',
+            headers: authHeaders(session, {
+                'Content-Type': 'application/json',
+                Prefer: 'resolution=merge-duplicates,return=minimal'
+            }),
+            body: JSON.stringify([{ id: 1, content: content, updated_at: new Date().toISOString() }])
+        }).then(function (res) {
+            if (!res.ok) {
+                return res.text().then(function (body) {
+                    throw new Error('write ' + res.status + ' ' + body.slice(0, 200));
+                });
+            }
+            return true;
+        });
+    }
+
+    function uploadPhoto(session, file) {
+        var name = Date.now() + '-' + file.name.replace(/[^\w.\-]+/g, '-');
+        return fetch(api('/storage/v1/object/' + BUCKET + '/' + name), {
+            method: 'POST',
+            headers: authHeaders(session, {
+                'Content-Type': file.type || 'application/octet-stream',
+                'x-upsert': 'false',
+                'cache-control': '31536000'
+            }),
+            body: file
+        }).then(function (res) {
+            if (!res.ok) {
+                return res.text().then(function (body) {
+                    throw new Error('upload ' + res.status + ' ' + body.slice(0, 200));
+                });
+            }
+            return api('/storage/v1/object/public/' + BUCKET + '/' + name);
+        });
     }
 
     /* ---------- repeatable blocks ---------- */
@@ -78,7 +207,7 @@
         return wrap;
     }
 
-    /* ---------- form <-> content ---------- */
+    /* ---------- form ---------- */
 
     function fillForm(content) {
         $('whatsapp').value = text(content.whatsapp);
@@ -151,109 +280,98 @@
         };
     }
 
-    /* ---------- auth ---------- */
+    function merged(saved) {
+        var out = clone(DEFAULTS);
+        Object.keys(saved || {}).forEach(function (k) {
+            if (saved[k] !== null && saved[k] !== undefined) out[k] = saved[k];
+        });
+        return out;
+    }
+
+    /* ---------- views ---------- */
 
     function showEditor(session) {
         state.session = session;
         hide($('auth-card'));
         show($('editor'));
-        $('who').textContent = session.user && session.user.email ? session.user.email : CONFIG.adminEmail;
-        loadContent();
+        $('who').textContent = session.email || CONFIG.adminEmail || '';
+        readContent(session).then(function (saved) {
+            state.content = merged(saved || {});
+            fillForm(state.content);
+        }).catch(function (error) {
+            say($('save-status'), 'مش قادر أقرا المحتوى: ' + error.message, 'err');
+            fillForm(merged({}));
+        });
     }
 
     function showAuth() {
         show($('auth-card'));
         hide($('editor'));
+        $('email').value = CONFIG.adminEmail || '';
     }
 
-    function loadContent() {
-        db.from(CONFIG.table || 'site_content').select('content').eq('id', 1).maybeSingle().then(function (res) {
-            if (res.error) {
-                status($('save-status'), 'مش قادر أقرا المحتوى: ' + res.error.message, 'err');
-                fillForm(merged({}));
-                return;
-            }
-            state.content = merged(res.data ? res.data.content : {});
-            fillForm(state.content);
-        });
-    }
-
-    function save() {
-        var payload = collect();
-        status($('save-status'), 'بيتحفظ...', 'ok');
-        db.from(CONFIG.table || 'site_content').upsert({
-            id: 1,
-            content: payload,
-            updated_at: new Date().toISOString()
-        }).then(function (res) {
-            if (res.error) {
-                status($('save-status'), 'مش اتحفظ: ' + res.error.message, 'err');
-                return;
-            }
-            status($('save-status'), 'اتحفظ. الموقع هيوريك التعديل على طول.', 'ok');
-        });
-    }
-
-    function uploadPhoto(file) {
-        var bucket = CONFIG.bucket || 'work-photos';
-        var name = Date.now() + '-' + file.name.replace(/[^\w.\-]+/g, '-');
-        status($('upload-status'), 'بيرفع الصورة...', 'ok');
-        db.storage.from(bucket).upload(name, file, { upsert: false, cacheControl: '31536000' }).then(function (res) {
-            if (res.error) {
-                status($('upload-status'), 'مش اترفعت: ' + res.error.message, 'err');
-                return;
-            }
-            var pub = db.storage.from(bucket).getPublicUrl(name);
-            var url = pub.data ? pub.data.publicUrl : '';
-            $('photos').appendChild(photoRow({ url: url, district: '', kind: '' }));
-            status($('upload-status'), 'اترفعت. اكتب الحي ونوع الشغل، وبعدين احفظ.', 'ok');
-        });
-    }
+    /* ---------- boot ---------- */
 
     function boot() {
-        if (!window.supabase || !CONFIG.supabaseUrl || !CONFIG.supabaseAnonKey) {
+        if (!CONFIG.supabaseUrl || !CONFIG.supabaseAnonKey) {
             show($('not-configured'));
             hide($('auth-card'));
             hide($('editor'));
             return;
         }
-        db = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
-        $('email').value = CONFIG.adminEmail || '';
 
-        db.auth.getSession().then(function (res) {
-            if (res.data && res.data.session) showEditor(res.data.session);
-            else showAuth();
-        });
-
-        db.auth.onAuthStateChange(function (event, session) {
-            if (session) showEditor(session);
-            else showAuth();
-        });
-
-        $('send-link').addEventListener('click', function () {
-            var email = text($('email').value);
-            if (!email) {
-                status($('auth-status'), 'اكتب الإيميل الأول.', 'err');
-                return;
+        var stored = readStored();
+        if (stored) {
+            state.email = stored.email || CONFIG.adminEmail;
+            if (stored.expires_at && Date.now() >= stored.expires_at) {
+                refreshSession(stored).then(showEditor).catch(function () { clearSession(); showAuth(); });
+            } else {
+                showEditor(stored);
             }
-            status($('auth-status'), 'بيبعت اللينك...', 'ok');
-            db.auth.signInWithOtp({
-                email: email,
-                options: { emailRedirectTo: location.origin + location.pathname }
-            }).then(function (res) {
-                if (res.error) {
-                    status($('auth-status'), 'مش اتبعت: ' + res.error.message, 'err');
-                    return;
-                }
-                status($('auth-status'), 'بعتنا لينك على ' + email + '. افتحه من نفس الجهاز وهتدخل على طول.', 'ok');
+        } else {
+            showAuth();
+        }
+
+        $('send-code').addEventListener('click', function () {
+            var email = text($('email').value);
+            if (!email) { say($('auth-status'), 'اكتب الإيميل الأول.', 'err'); return; }
+            state.email = email;
+            say($('auth-status'), 'بيبعت الكود...', 'ok');
+            sendCode(email).then(function () {
+                show($('code-step'));
+                say($('auth-status'), 'بعتنالك كود على ' + email + '. اكتبه تحت.', 'ok');
+            }).catch(function (error) {
+                say($('auth-status'), 'مش اتبعت: ' + error.message, 'err');
+            });
+        });
+
+        $('verify-code').addEventListener('click', function () {
+            var code = text($('code').value);
+            if (!code) { say($('auth-status'), 'اكتب الكود اللي في الإيميل.', 'err'); return; }
+            say($('auth-status'), 'بيتحقق...', 'ok');
+            verifyCode(state.email, code).then(function (session) {
+                showEditor(session);
+            }).catch(function (error) {
+                say($('auth-status'), 'الكود مش مقبول: ' + error.message, 'err');
             });
         });
 
         $('sign-out').addEventListener('click', function () {
-            db.auth.signOut().then(function () { showAuth(); });
+            clearSession();
+            showAuth();
+            say($('auth-status'), 'خرجت.', 'ok');
         });
 
-        $('save').addEventListener('click', save);
+        $('save').addEventListener('click', function () {
+            say($('save-status'), 'بيتحفظ...', 'ok');
+            validSession().then(function (session) {
+                return writeContent(session, collect());
+            }).then(function () {
+                say($('save-status'), 'اتحفظ. افتح الموقع في تاب تاني وهتلاقي التعديل.', 'ok');
+            }).catch(function (error) {
+                say($('save-status'), 'مش اتحفظ: ' + error.message, 'err');
+            });
+        });
 
         $('add-service').addEventListener('click', function () {
             $('services').appendChild(serviceRow({ title: '', line: '', href: 'contact.html' }, $('services').children.length));
@@ -265,8 +383,17 @@
 
         $('photo-input').addEventListener('change', function (event) {
             var file = event.target.files && event.target.files[0];
-            if (file) uploadPhoto(file);
+            if (!file) return;
             event.target.value = '';
+            say($('upload-status'), 'بيرفع الصورة...', 'ok');
+            validSession().then(function (session) {
+                return uploadPhoto(session, file);
+            }).then(function (url) {
+                $('photos').appendChild(photoRow({ url: url, district: '', kind: '' }));
+                say($('upload-status'), 'اترفعت. اكتب الحي ونوع الشغل، وبعدين احفظ.', 'ok');
+            }).catch(function (error) {
+                say($('upload-status'), 'مش اترفعت: ' + error.message, 'err');
+            });
         });
     }
 
