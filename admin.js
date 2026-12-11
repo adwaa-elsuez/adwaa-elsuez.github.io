@@ -71,8 +71,13 @@
 
     /* ---------- auth without a library ---------- */
 
-    function sendCode(email) {
-        return fetch(api('/auth/v1/otp'), {
+    function panelUrl() {
+        return location.origin + location.pathname;
+    }
+
+    function sendLink(email) {
+        var url = api('/auth/v1/otp?redirect_to=' + encodeURIComponent(panelUrl()));
+        return fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseAnonKey },
             body: JSON.stringify({ email: email, create_user: true })
@@ -84,16 +89,25 @@
         });
     }
 
-    function verifyCode(email, token) {
-        return fetch(api('/auth/v1/verify'), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseAnonKey },
-            body: JSON.stringify({ type: 'email', email: email, token: token })
-        }).then(function (res) {
-            return res.text().then(function (body) {
-                if (!res.ok) throw new Error('verify ' + res.status + ' ' + body.slice(0, 200));
-                return saveSession(JSON.parse(body));
-            });
+    // The default Supabase email sends a link back to the panel with the session in the
+    // URL fragment, so the panel reads it from there instead of asking for a code.
+    function sessionFromHash() {
+        var raw = String(location.hash || '').replace(/^#/, '');
+        if (!raw) return null;
+        var params = {};
+        raw.split('&').forEach(function (pair) {
+            var bits = pair.split('=');
+            if (bits[0]) params[decodeURIComponent(bits[0])] = decodeURIComponent(bits[1] || '');
+        });
+        if (params.error || params.error_description) {
+            return { error: params.error_description || params.error };
+        }
+        if (!params.access_token) return null;
+        return saveSession({
+            access_token: params.access_token,
+            refresh_token: params.refresh_token,
+            expires_in: parseInt(params.expires_in || '3600', 10),
+            user: null
         });
     }
 
@@ -320,6 +334,19 @@
             return;
         }
 
+        var returned = sessionFromHash();
+        if (returned && returned.error) {
+            showAuth();
+            say($('auth-status'), 'اللينك مش مقبول: ' + returned.error, 'err');
+            try { history.replaceState(null, '', panelUrl()); } catch (e) {}
+            return;
+        }
+        if (returned) {
+            try { history.replaceState(null, '', panelUrl()); } catch (e) {}
+            showEditor(returned);
+            return;
+        }
+
         var stored = readStored();
         if (stored) {
             state.email = stored.email || CONFIG.adminEmail;
@@ -336,23 +363,11 @@
             var email = text($('email').value);
             if (!email) { say($('auth-status'), 'اكتب الإيميل الأول.', 'err'); return; }
             state.email = email;
-            say($('auth-status'), 'بيبعت الكود...', 'ok');
-            sendCode(email).then(function () {
-                show($('code-step'));
-                say($('auth-status'), 'بعتنالك كود على ' + email + '. اكتبه تحت.', 'ok');
+            say($('auth-status'), 'بيبعت اللينك...', 'ok');
+            sendLink(email).then(function () {
+                say($('auth-status'), 'بعتنالك لينك على ' + email + '. افتحه من نفس المتصفح وهتدخل على طول.', 'ok');
             }).catch(function (error) {
                 say($('auth-status'), 'مش اتبعت: ' + error.message, 'err');
-            });
-        });
-
-        $('verify-code').addEventListener('click', function () {
-            var code = text($('code').value);
-            if (!code) { say($('auth-status'), 'اكتب الكود اللي في الإيميل.', 'err'); return; }
-            say($('auth-status'), 'بيتحقق...', 'ok');
-            verifyCode(state.email, code).then(function (session) {
-                showEditor(session);
-            }).catch(function (error) {
-                say($('auth-status'), 'الكود مش مقبول: ' + error.message, 'err');
             });
         });
 
