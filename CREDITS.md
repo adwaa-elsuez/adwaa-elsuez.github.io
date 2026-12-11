@@ -1,16 +1,24 @@
 # مصادر صور المقالات
 
-كل صورة في قسم المقالات صورة حقيقية بترخيص حر، مصدرها ويكيميديا كومنز، ومش صورة من شغل أضواء السويس.
+كل صور المقالات صور حقيقية بترخيص حر من ويكيميديا كومنز، ومش صور من شغل أضواء السويس. الترخيص مكتوب مع كل صورة، والأصل متسجل بوصلة.
 
-- **علامات إن كهربا شقتك محتاجة تأسيس** — File:USB power outlet with light switch, wiring visible.jpg · CC0 · Kurt Kaiser · CC0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AUSB_power_outlet_with_light_switch%2C_wiring_visible.jpg)
-- **إزاي تختار كهربائي في السويس** — File:Tools for electric works.JPG · CC BY-SA 3.0 · Dmitry G · CC BY-SA 3.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ATools_for_electric_works.JPG)
-- **تكلفة تأسيس كهرباء شقة: إيه اللي بيحدد السعر** — File:Eaton circuit breaker panel closed.JPG · CC BY-SA 3.0 · BrokenSphere · CC BY-SA 3.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AEaton_circuit_breaker_panel_closed.JPG)
-- **تأسيس الكهربا قبل المحارة: الترتيب اللي بيوفر عليك** — File:Black Electrical Conduits.jpg · CC BY-SA 4.0 · Johnnybam · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ABlack_Electrical_Conduits.jpg)
-- **القاطع بيفصل ليه؟ الأسباب والحل الصح** — File:Stab-Lok circuit breaker panel interior .jpg · CC BY-SA 4.0 · Repeater-reclaim · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AStab-Lok_circuit_breaker_panel_interior_.jpg)
-- **الفيشة والمفتاح بيسخنوا ليه؟ وامتى توقف استخدامهم** — File:Australian Dual Socket Outlet and LAN Wall Plate.jpg · CC BY-SA 4.0 · Fredquint · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AAustralian_Dual_Socket_Outlet_and_LAN_Wall_Plate.jpg)
-- **التأريض في البيت: إيه هو، وإزاي تعرف إنه موجود فعلاً** — File:CEE 7-3 european socket wiring - schuko polarity standard.jpg · CC BY-SA 4.0 · Electro-world-standard · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ACEE_7-3_european_socket_wiring_-_schuko_polarity_standard.jpg)
-- **كهربا الحمام والمطبخ: الأماكن اللي فيها مية** — File:Washbasins of the restrooms in Crowne Plaza Vientiane.jpg · CC BY-SA 4.0 · Basile Morin · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AWashbasins_of_the_restrooms_in_Crowne_Plaza_Vientiane.jpg)
-- **الدفاية في الشتا: إيه اللي يخليها آمنة في البيت** — File:White electric radiator.jpg · CC BY-SA 4.0 · Santeri Viinamäki · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AWhite_electric_radiator.jpg)
-- **دليل الإضاءة: لكل غرفة إضاءة مختلفة** — File:Warm light in the dining room (Unsplash).jpg · CC0 · eberhard grossgasteiger eberhardgross · CC0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AWarm_light_in_the_dining_room_%28Unsplash%29.jpg)
-- **تجهيز الكهربا للتكييف: إيه اللي بيتعمل قبل التركيب** — File:DAIKIN AIR CONDITIONER INDOOR UNIT (14).jpg · CC BY-SA 4.0 · Dinkun Chen · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ADAIKIN_AIR_CONDITIONER_INDOOR_UNIT_%2814%29.jpg)
-- **كهربا الشاليه في العين السخنة: الرطوبة والملوحة والصيف** — File:Power outlet on TH Liner.jpg · CC0 · Syced · CC0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3APower_outlet_on_TH_Liner.jpg)
+صور صفحات المناطق مش مستخدمة: صفحات المناطق من غير صور لحد ما تيجي صور شغل حقيقية من كل منطقة.
+
+- **علامات إن كهربا شقتك محتاجة تأسيس** — Kurt Kaiser · CC0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AUSB_power_outlet_with_light_switch%2C_wiring_visible.jpg)
+- **إزاي تختار كهربائي في السويس** — Dmitry G · CC BY-SA 3.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ATools_for_electric_works.JPG)
+- **تأسيس الكهربا قبل المحارة: الترتيب اللي بيوفر عليك** — Johnnybam · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ABlack_Electrical_Conduits.jpg)
+- **أسباب نزول مفتاح الكهرباء الأوتوماتيك: القاطع بيفصل ليه** — الصورة: Pfnicholls / ويكيميديا كومنز / CC BY-SA 4.0 — [المصدر](https://commons.wikimedia.org/wiki/File:Open_Consumer_Unit_part_2.JPG)
+- **الفيشة والمفتاح بيسخنوا ليه؟ وامتى توقف استخدامهم** — Fredquint · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AAustralian_Dual_Socket_Outlet_and_LAN_Wall_Plate.jpg)
+- **التأريض في البيت: إيه هو، وإزاي تعرف إنه موجود فعلاً** — Electro-world-standard · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ACEE_7-3_european_socket_wiring_-_schuko_polarity_standard.jpg)
+- **كهربا الحمام والمطبخ: الأماكن اللي فيها مية** — Basile Morin · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AWashbasins_of_the_restrooms_in_Crowne_Plaza_Vientiane.jpg)
+- **الدفاية في الشتا: إيه اللي يخليها آمنة في البيت** — Santeri Viinamäki · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AWhite_electric_radiator.jpg)
+- **دليل الإضاءة: لكل غرفة إضاءة مختلفة** — eberhard grossgasteiger eberhardgross · CC0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3AWarm_light_in_the_dining_room_%28Unsplash%29.jpg)
+- **تجهيز الكهربا للتكييف: إيه اللي بيتعمل قبل التركيب** — Dinkun Chen · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ADAIKIN_AIR_CONDITIONER_INDOOR_UNIT_%2814%29.jpg)
+- **كهربا الشاليه في العين السخنة: الرطوبة والملوحة والصيف** — Syced · CC0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3APower_outlet_on_TH_Liner.jpg)
+- **قفلة الكهرباء في البيت: إيه اللي بيعملها وإيه اللي تعمله** — الصورة: Phiarc / ويكيميديا كومنز / CC BY-SA 4.0 — [المصدر](https://commons.wikimedia.org/wiki/File:Failed_schuko_plug.jpg)
+- **صيانة لوحة الكهرباء وتغيير القواطع** — الصورة: ويكيميديا كومنز / CC BY-SA 3.0 — [المصدر](https://commons.wikimedia.org/wiki/File:ModernConsumerUnitHager.JPG)
+- **تأسيس كهرباء سمارت هوم في شقة: القرارات اللي بتتاخد قبل المحارة** — الصورة: Markus Bärlocher / ويكيميديا كومنز / CC0 — [المصدر](https://commons.wikimedia.org/wiki/File:WLAN-Funk-Stecker_in_Steckdose.jpg)
+- **تركيب مراوح السقف وشفاطات المطبخ: اللي بيتقرر قبل الشرا** — الصورة: Cory Doctorow / ويكيميديا كومنز / CC BY-SA 4.0 — [المصدر](https://commons.wikimedia.org/wiki/File:New_ceiling_fan,_sitting_room,_home,_Hoxton,_Shoreditch,_London,_UK_-_Flickr_-_gruntzooki.jpg)
+- **كشف تهريب التيار في البيت: إزاي بيتلاقى وإزاي بيتعالج** — الصورة: Ecomponents / ويكيميديا كومنز / CC BY-SA 4.0 — [المصدر](https://commons.wikimedia.org/wiki/File:All_multimeters.jpg)
+- **تغيير أسلاك الكهرباء القديمة في الشقة: إمتى وإزاي** — الصورة: Ser Amantio di Nicolao / ويكيميديا كومنز / CC BY-SA 4.0 — [المصدر](https://commons.wikimedia.org/wiki/File:Exposed_and_abandoned_electrical_wiring_in_the_old_garage.jpg)
+- **الشقة تاخد كام لفة سلك؟ طريقة الحساب قبل الشراء** — الصورة: Nova ryan / ويكيميديا كومنز / CC BY-SA 4.0 — [المصدر](https://commons.wikimedia.org/wiki/File:20200717_121954cable_reel.jpg)
