@@ -6,7 +6,7 @@
 
 صور صفحات المناطق مش مستخدمة: صفحات المناطق من غير صور لحد ما تيجي صور شغل حقيقية من كل منطقة.
 
-- **علامات إن كهربا شقتك محتاجة تأسيس** — الصورة: Dmitry G / ويكيميديا كومنز / CC BY-SA 3.0 — [المصدر](https://commons.wikimedia.org/wiki/File:Provincial-made_wiring.jpg)
+- **علامات إن كهربا شقتك محتاجة تأسيس** — الصورة: Muldentaler2 / ويكيميديا كومنز / CC BY-SA 4.0 — [المصدر](https://commons.wikimedia.org/wiki/File:Aufputzschalter_und_Steckdose_wei%C3%9F_innen.jpg)
 - **إزاي تختار كهربائي في السويس** — Dmitry G · CC BY-SA 3.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ATools_for_electric_works.JPG)
 - **تأسيس الكهربا قبل المحارة: الترتيب اللي بيوفر عليك** — Johnnybam · CC BY-SA 4.0 · ويكيميديا كومنز — [المصدر](https://commons.wikimedia.org/wiki/File%3ABlack_Electrical_Conduits.jpg)
 - **أسباب نزول مفتاح الكهرباء الأوتوماتيك: القاطع بيفصل ليه** — الصورة: Pfnicholls / ويكيميديا كومنز / CC BY-SA 4.0 — [المصدر](https://commons.wikimedia.org/wiki/File:Open_Consumer_Unit_part_2.JPG)
