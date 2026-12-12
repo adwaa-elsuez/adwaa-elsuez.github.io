@@ -355,7 +355,8 @@
         var rows = [
             ['الموبايل', text(row.phone)],
             ['الخدمة', text(row.service)],
-            ['العنوان', text(row.area)],
+            ['المنطقة', text(row.district)],
+            ['الشارع', text(row.area)],
             ['الوصف', text(row.details)],
             ['الصفحة', text(row.source_page)]
         ];
