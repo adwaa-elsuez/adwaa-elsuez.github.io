@@ -69,14 +69,17 @@
                             <option value="">اختار الخدمة</option>
                         </select>
                     </label>
+                    <label>المنطقة
+                        <select id="r-district">
+                            <option value="">اختار المنطقة</option>
+                        </select>
+                    </label>
+                    <label>الشارع أو أقرب علامة
+                        <input id="r-area" type="text" maxlength="120" placeholder="اسم الشارع أو علامة مميزة">
+                    </label>
                     <div class="loc-field">
-                        <div class="row-2 addr-row">
-                            <label>العنوان
-                                <input id="r-area" type="text" maxlength="120" placeholder="الشارع أو أقرب علامة">
-                            </label>
-                            <button type="button" class="btn-line" id="use-location">حدد موقعي</button>
-                        </div>
-                        <span class="hint" id="location-state">الموقع اختياري: بنسأل المتصفح لما تضغط «حدد موقعي». لو رفضت، العنوان بيكفي وإحنا نوصل.</span>
+                        <button type="button" class="btn-line" id="use-location">حدد موقعي بالظبط (اختياري)</button>
+                        <span class="hint" id="location-state">المنطقة والشارع فوق بيكفوا. لو حبيت تدّينا موقعك بالظبط، اضغط الزرار.</span>
                     </div>
                     <label>وصف المشكلة (اختياري)
                         <textarea id="r-details" rows="3" maxlength="300" placeholder="اكتب باختصار العطل أو الشغل المطلوب"></textarea>
