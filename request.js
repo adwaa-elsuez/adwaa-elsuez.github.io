@@ -127,7 +127,7 @@
         if (name.length < 2) { say('اكتب اسمك الأول.', 'err'); return; }
         if (!phone) { say('رقم الموبايل مش مظبوط. اكتبه بالشكل ده: 01xxxxxxxxx', 'err'); return; }
         if (!service) { say('اختار نوع الخدمة.', 'err'); return; }
-        if (!area && !coords) { say('اكتب المنطقة أو اضغط «حدد موقعي».', 'err'); return; }
+        if (!area && !coords) { say('اكتب العنوان أو اضغط «حدد موقعي».', 'err'); return; }
 
         var payload = {
             name: name.slice(0, 80),
@@ -162,7 +162,7 @@
             form.reset();
             coords = null;
             if (locBtn) locBtn.textContent = 'حدد موقعي';
-            if (locState) locState.textContent = 'الموقع اختياري. لو وافقت، بيتبعت مع الطلب عشان نوصل أسرع، ولو رفضت اكتب المنطقة.';
+            if (locState) locState.textContent = 'الموقع اختياري: بنسأل المتصفح لما تضغط «حدد موقعي». لو رفضت، العنوان بيكفي وإحنا نوصل.';
         }).catch(function () {
             say('مش قادرين نسجل الطلب دلوقتي. جرّب تاني، أو كلّمنا على واتساب من صفحة التواصل.', 'err');
         }).then(function () {
