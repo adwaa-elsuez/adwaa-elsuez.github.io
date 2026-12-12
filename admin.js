@@ -228,6 +228,9 @@
     /* ---------- form ---------- */
 
     function fillForm(content) {
+        $('brand').value = text(content.brand) || DEFAULTS.brand;
+        $('tagline').value = text(content.tagline) || DEFAULTS.tagline;
+        $('city').value = text(content.city) || DEFAULTS.city;
         $('whatsapp').value = text(content.whatsapp);
         $('warranty').value = text(content.warranty);
         $('hours').value = text(content.hours);
@@ -284,9 +287,9 @@
         });
 
         return {
-            brand: DEFAULTS.brand,
-            tagline: DEFAULTS.tagline,
-            city: DEFAULTS.city,
+            brand: text($('brand').value) || DEFAULTS.brand,
+            tagline: text($('tagline').value) || DEFAULTS.tagline,
+            city: text($('city').value) || DEFAULTS.city,
             whatsapp: text($('whatsapp').value),
             warranty: text($('warranty').value),
             hours: text($('hours').value),
@@ -410,7 +413,23 @@
                 select.disabled = false;
             });
         });
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn-line';
+        del.textContent = 'امسح الطلب';
+        del.addEventListener('click', function () {
+            if (!window.confirm('تمسح طلب ' + (text(row.name) || 'من غير اسم') + ' خالص؟')) return;
+            del.disabled = true;
+            note.textContent = 'بيمسح...';
+            deleteRequest(session, row.id).then(function () {
+                wrap.remove();
+            }).catch(function (error) {
+                note.textContent = 'مش اتمسح: ' + error.message;
+                del.disabled = false;
+            });
+        });
         foot.appendChild(select);
+        foot.appendChild(del);
         foot.appendChild(note);
         wrap.appendChild(foot);
         return wrap;
@@ -426,6 +445,16 @@
             body: JSON.stringify({ status: status })
         }).then(function (res) {
             if (!res.ok) throw new Error('update ' + res.status);
+            return true;
+        });
+    }
+
+    function deleteRequest(session, id) {
+        return fetch(api('/rest/v1/' + REQUESTS + '?id=eq.' + encodeURIComponent(id)), {
+            method: 'DELETE',
+            headers: authHeaders(session, { Prefer: 'return=minimal' })
+        }).then(function (res) {
+            if (!res.ok) throw new Error('delete ' + res.status);
             return true;
         });
     }
