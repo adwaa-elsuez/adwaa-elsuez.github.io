@@ -99,6 +99,10 @@
 
     function waNumber() {
         var content = window.ADWAA_CONTENT || {};
+        if (Array.isArray(content.phones)) {
+            var first = content.phones.filter(function (p) { return p && digits(p.number); })[0];
+            if (first) return digits(first.number);
+        }
         return digits(content.whatsapp || '');
     }
 
