@@ -115,6 +115,67 @@
             </div>
 
             <div class="admin-card">
+                <h2>المقالات</h2>
+                <p>كل مقال هنا هو صفحة على الموقع. تعديل أي خانة بيغيّر الصفحة، والمسح بيشيل الصفحة وكارتها من صفحة المقالات ومن خريطة الموقع. التعديل بيوصل الموقع خلال عشر دقايق تقريبًا.</p>
+                <div class="status" id="articles-status"></div>
+                <div id="articles-list" class="requests-list"></div>
+                <div><button class="btn-line" type="button" id="article-new">أضيف مقال جديد</button></div>
+
+                <div id="article-editor" style="display:none">
+                    <hr>
+                    <div class="repeat-head"><span id="article-editor-title">مقال</span>
+                        <button class="btn-line" type="button" id="article-close">قفل</button></div>
+                    <label>عنوان المقال
+                        <input id="a-title" type="text">
+                        <span class="hint">ده اللي بيظهر في الصفحة وفي نتيجة جوجل.</span>
+                    </label>
+                    <label>وصف الصفحة لجوجل
+                        <textarea id="a-desc" rows="2"></textarea>
+                        <span class="hint">سطر أو اتنين. لو فاضي، بنستخدم المقتطف.</span>
+                    </label>
+                    <label>المقتطف اللي بيظهر في كارت المقال
+                        <textarea id="a-excerpt" rows="2"></textarea>
+                    </label>
+                    <div class="row-2">
+                        <label>الرابط
+                            <input id="a-slug" type="text" dir="ltr">
+                            <span class="hint">حروف إنجليزي وأرقام وشرطات بس. تغييره بيغيّر رابط الصفحة.</span>
+                        </label>
+                        <label>تاريخ النشر
+                            <input id="a-date" type="date" dir="ltr">
+                        </label>
+                    </div>
+                    <label>حالة المقال
+                        <select id="a-status">
+                            <option value="published">منشور على الموقع</option>
+                            <option value="draft">مسودة (مش على الموقع)</option>
+                        </select>
+                    </label>
+                    <div class="row-2">
+                        <label>رابط صورة الغلاف
+                            <input id="a-cover" type="text" dir="ltr">
+                        </label>
+                        <label>وصف الصورة
+                            <input id="a-cover-alt" type="text">
+                        </label>
+                    </div>
+                    <label>الكلمات المفتاحية
+                        <input id="a-keywords" type="text">
+                        <span class="hint">افصل بينهم بفاصلة.</span>
+                    </label>
+                    <label>نص المقال
+                        <textarea id="a-body" rows="18"></textarea>
+                        <span class="hint">## قبل العنوان الفرعي، - قبل كل نقطة، > قبل الاقتباس، وسطر فاضي بين الفقرات.</span>
+                    </label>
+                    <div>
+                        <button class="btn-dark" type="button" id="article-save">احفظ المقال</button>
+                        <button class="btn-line" type="button" id="article-delete">امسح المقال</button>
+                    </div>
+                    <div class="status" id="article-status"></div>
+                </div>
+            </div>
+
+            <div class="admin-card">
                 <h2>طلبات الزيارة</h2>
                 <p>كل طلب جاي من صفحة التواصل. غيّر الحالة لما تكلّمه أو تخلص الشغل، وامسح أي طلب مش عايزه.</p>
                 <div class="status" id="requests-status"></div>
