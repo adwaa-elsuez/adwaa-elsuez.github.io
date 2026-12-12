@@ -34,12 +34,45 @@
         return true;
     }
 
+    if (!fillDistricts()) {
+        var dtries = 0;
+        var dtimer = window.setInterval(function () {
+            dtries += 1;
+            if (fillDistricts() || dtries > 20) window.clearInterval(dtimer);
+        }, 150);
+    }
+
     if (!fillServices()) {
         var tries = 0;
         var timer = window.setInterval(function () {
             tries += 1;
             if (fillServices() || tries > 20) window.clearInterval(timer);
         }, 150);
+    }
+
+    var FALLBACK_DISTRICTS = ['السويس', 'الأربعين', 'فيصل', 'عتاقة', 'الجناين'];
+
+    function fillDistricts() {
+        var select = document.getElementById('r-district');
+        if (!select || select.getAttribute('data-filled') === '1') return false;
+        var content = window.ADWAA_CONTENT || {};
+        var list = Array.isArray(content.districts)
+            ? content.districts.map(function (d) { return text(d); }).filter(Boolean)
+            : [];
+        if (!list.length) list = FALLBACK_DISTRICTS;
+        select.innerHTML = '';
+        var first = document.createElement('option');
+        first.value = '';
+        first.textContent = 'اختار المنطقة';
+        select.appendChild(first);
+        list.forEach(function (name) {
+            var o = document.createElement('option');
+            o.value = name;
+            o.textContent = name;
+            select.appendChild(o);
+        });
+        select.setAttribute('data-filled', '1');
+        return true;
     }
 
     function text(v) { return (v === null || v === undefined) ? '' : String(v).trim(); }
@@ -78,11 +111,13 @@
             navigator.geolocation.getCurrentPosition(function (pos) {
                 coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
                 locBtn.disabled = false;
-                locBtn.textContent = 'تم تحديد موقعي';
+                locBtn.textContent = 'تم تحديد الموقع';
                 if (locState) locState.textContent = 'موقعك هيتسجل مع الطلب. لو مش عايز، اضغط تاني وامسحه.';
             }, function () {
+                coords = null;
                 locBtn.disabled = false;
-                if (locState) locState.textContent = 'مفيش إذن للموقع، ومفيش مشكلة. اكتب المنطقة وإحنا نوصل.';
+                locBtn.textContent = 'حدد موقعي بالظبط (اختياري)';
+                if (locState) locState.textContent = 'مفيش مشكلة، المنطقة والشارع بيكفوا. لو عايز تجرب تاني، اضغط الزرار.';
             }, { timeout: 8000, maximumAge: 60000 });
         });
     }
@@ -92,9 +127,11 @@
         lines.push('الاسم: ' + data.name);
         lines.push('الموبايل: ' + data.phone);
         if (data.service) lines.push('الخدمة: ' + data.service);
-        if (data.area) lines.push('المنطقة: ' + data.area);
+        if (data.district) lines.push('المنطقة: ' + data.district);
+        if (data.area) lines.push('الشارع: ' + data.area);
         if (data.details) lines.push('الوصف: ' + data.details);
         if (data.lat && data.lng) lines.push('الموقع: https://maps.google.com/?q=' + data.lat + ',' + data.lng);
+        lines.push('لو تحب، ابعت لوكيشنك الحالي هنا في الشات، ده أسهل حاجة.');
         return lines.join('\n');
     }
 
@@ -113,6 +150,7 @@
         var name = text(document.getElementById('r-name').value);
         var phoneRaw = text(document.getElementById('r-phone').value);
         var phone = egPhone(phoneRaw);
+        var district = text(document.getElementById('r-district').value);
         var area = text(document.getElementById('r-area').value);
         var service = text(document.getElementById('r-service').value);
         var details = text(document.getElementById('r-details').value);
@@ -127,11 +165,12 @@
         if (name.length < 2) { say('اكتب اسمك الأول.', 'err'); return; }
         if (!phone) { say('رقم الموبايل مش مظبوط. اكتبه بالشكل ده: 01xxxxxxxxx', 'err'); return; }
         if (!service) { say('اختار نوع الخدمة.', 'err'); return; }
-        if (!area && !coords) { say('اكتب العنوان أو اضغط «حدد موقعي».', 'err'); return; }
+        if (!district && !area && !coords) { say('اختار منطقتك أو اكتب الشارع، وإحنا نوصلك.', 'err'); return; }
 
         var payload = {
             name: name.slice(0, 80),
             phone: phone,
+            district: district.slice(0, 60) || null,
             area: area.slice(0, 120) || null,
             service: service.slice(0, 60) || null,
             details: details.slice(0, 800) || null,
