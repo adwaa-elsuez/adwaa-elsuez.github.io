@@ -1,0 +1,36 @@
+name: stamp asset versions
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stamp-assets
+  cancel-in-progress: true
+
+jobs:
+  stamp:
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: stamp stylesheet and script URLs
+        run: python3 stamp-assets.py
+      - name: commit stamped pages when something changed
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "nothing to stamp"
+            exit 0
+          fi
+          git config user.name "asset-stamper"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: stamp asset versions [skip ci]"
+          git push
