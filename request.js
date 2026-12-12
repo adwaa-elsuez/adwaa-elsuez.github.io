@@ -34,6 +34,8 @@
         return true;
     }
 
+    try { fillDistricts(); } catch (districtError) { /* the form still works without the list */ }
+
     if (!fillDistricts()) {
         var dtries = 0;
         var dtimer = window.setInterval(function () {
@@ -41,6 +43,8 @@
             if (fillDistricts() || dtries > 20) window.clearInterval(dtimer);
         }, 150);
     }
+
+    try { fillServices(); } catch (serviceError) { /* the form still works without the list */ }
 
     if (!fillServices()) {
         var tries = 0;
@@ -50,8 +54,6 @@
         }, 150);
     }
 
-    var FALLBACK_DISTRICTS = ['السويس', 'الأربعين', 'فيصل', 'عتاقة', 'الجناين'];
-
     function fillDistricts() {
         var select = document.getElementById('r-district');
         if (!select || select.getAttribute('data-filled') === '1') return false;
@@ -59,7 +61,7 @@
         var list = Array.isArray(content.districts)
             ? content.districts.map(function (d) { return text(d); }).filter(Boolean)
             : [];
-        if (!list.length) list = FALLBACK_DISTRICTS;
+        if (!list.length) list = ['السويس', 'الأربعين', 'فيصل', 'عتاقة', 'الجناين'];
         select.innerHTML = '';
         var first = document.createElement('option');
         first.value = '';
