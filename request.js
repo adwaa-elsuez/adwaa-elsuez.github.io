@@ -1,0 +1,173 @@
+(function () {
+    'use strict';
+
+    var CONFIG = window.ADWAA_CONFIG || {};
+    var form = document.getElementById('request-form');
+    if (!form) return;
+
+    var statusEl = document.getElementById('request-status');
+    var locBtn = document.getElementById('use-location');
+    var locState = document.getElementById('location-state');
+    var submitBtn = document.getElementById('r-submit');
+    var coords = null;
+    var startedAt = Date.now();
+    var sending = false;
+
+    function fillServices() {
+        var select = document.getElementById('r-service');
+        if (!select || select.getAttribute('data-filled') === '1') return false;
+        var content = window.ADWAA_CONTENT || {};
+        var services = Array.isArray(content.services) ? content.services.filter(function (s) { return s && text(s.title); }) : [];
+        if (!services.length) return false;
+        select.innerHTML = '';
+        var first = document.createElement('option');
+        first.value = '';
+        first.textContent = 'اختار الخدمة';
+        select.appendChild(first);
+        services.forEach(function (s) {
+            var o = document.createElement('option');
+            o.value = text(s.title);
+            o.textContent = text(s.title);
+            select.appendChild(o);
+        });
+        select.setAttribute('data-filled', '1');
+        return true;
+    }
+
+    if (!fillServices()) {
+        var tries = 0;
+        var timer = window.setInterval(function () {
+            tries += 1;
+            if (fillServices() || tries > 20) window.clearInterval(timer);
+        }, 150);
+    }
+
+    function text(v) { return (v === null || v === undefined) ? '' : String(v).trim(); }
+    function digits(v) { return String(v || '').replace(/[^\d]/g, ''); }
+
+    function egPhone(raw) {
+        var d = digits(raw);
+        if (d.indexOf('0020') === 0) d = d.slice(4);
+        else if (d.indexOf('20') === 0 && d.length >= 12) d = '0' + d.slice(2);
+        return /^01[0125][0-9]{8}$/.test(d) ? d : '';
+    }
+
+    function say(msg, kind) {
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        statusEl.className = 'status show ' + (kind || 'ok');
+    }
+
+    function endPoint() {
+        return String(CONFIG.supabaseUrl || '').replace(/\/$/, '') + '/rest/v1/' + (CONFIG.requestsTable || 'a11_requests');
+    }
+
+    function waNumber() {
+        var content = window.ADWAA_CONTENT || {};
+        return digits(content.whatsapp || '');
+    }
+
+    if (locBtn) {
+        locBtn.addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                if (locState) locState.textContent = 'المتصفح مش بيدعم تحديد الموقع. اكتب المنطقة وإحنا نوصل.';
+                return;
+            }
+            locBtn.disabled = true;
+            if (locState) locState.textContent = 'بنسأل المتصفح عن موقعك...';
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                locBtn.disabled = false;
+                locBtn.textContent = 'تم تحديد موقعي';
+                if (locState) locState.textContent = 'موقعك هيتسجل مع الطلب. لو مش عايز، اضغط تاني وامسحه.';
+            }, function () {
+                locBtn.disabled = false;
+                if (locState) locState.textContent = 'مفيش إذن للموقع، ومفيش مشكلة. اكتب المنطقة وإحنا نوصل.';
+            }, { timeout: 8000, maximumAge: 60000 });
+        });
+    }
+
+    function buildMessage(data) {
+        var lines = ['طلب زيارة من موقع أضواء السويس'];
+        lines.push('الاسم: ' + data.name);
+        lines.push('الموبايل: ' + data.phone);
+        if (data.service) lines.push('الخدمة: ' + data.service);
+        if (data.area) lines.push('المنطقة: ' + data.area);
+        if (data.details) lines.push('الوصف: ' + data.details);
+        if (data.lat && data.lng) lines.push('الموقع: https://maps.google.com/?q=' + data.lat + ',' + data.lng);
+        return lines.join('\n');
+    }
+
+    function openWhatsApp(data) {
+        var num = waNumber();
+        if (!num) return false;
+        var url = 'https://wa.me/' + num + '?text=' + encodeURIComponent(buildMessage(data));
+        window.setTimeout(function () { window.location.href = url; }, 500);
+        return true;
+    }
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (sending) return;
+
+        var name = text(document.getElementById('r-name').value);
+        var phoneRaw = text(document.getElementById('r-phone').value);
+        var phone = egPhone(phoneRaw);
+        var area = text(document.getElementById('r-area').value);
+        var service = text(document.getElementById('r-service').value);
+        var details = text(document.getElementById('r-details').value);
+        var trap = text(document.getElementById('r-company').value);
+
+        // honeypot, or a form filled faster than a person could: answer like success, store nothing
+        if (trap || (Date.now() - startedAt) < 1500) {
+            say('تم استلام طلبك. هنتواصل معاك.', 'ok');
+            form.reset();
+            return;
+        }
+        if (name.length < 2) { say('اكتب اسمك الأول.', 'err'); return; }
+        if (!phone) { say('رقم الموبايل مش مظبوط. اكتبه بالشكل ده: 01xxxxxxxxx', 'err'); return; }
+        if (!service) { say('اختار نوع الخدمة.', 'err'); return; }
+        if (!area && !coords) { say('اكتب المنطقة أو اضغط «حدد موقعي».', 'err'); return; }
+
+        var payload = {
+            name: name.slice(0, 80),
+            phone: phone,
+            area: area.slice(0, 120) || null,
+            service: service.slice(0, 60) || null,
+            details: details.slice(0, 800) || null,
+            lat: coords ? coords.lat : null,
+            lng: coords ? coords.lng : null,
+            source_page: (document.referrer || location.pathname || '').slice(0, 200)
+        };
+
+        sending = true;
+        submitBtn.disabled = true;
+        say('بنسجل طلبك...', 'ok');
+
+        fetch(endPoint(), {
+            method: 'POST',
+            headers: {
+                apikey: CONFIG.supabaseAnonKey,
+                Authorization: 'Bearer ' + CONFIG.supabaseAnonKey,
+                'Content-Type': 'application/json',
+                Prefer: 'return=minimal'
+            },
+            body: JSON.stringify(payload)
+        }).then(function (res) {
+            if (!res.ok) throw new Error('save ' + res.status);
+            var toWa = openWhatsApp(payload);
+            say(toWa
+                ? 'تم استلام طلبك، وفتحنا واتساب برسالة فيها بياناتك. ابعت الرسالة عشان توصلنا.'
+                : 'تم استلام طلبك. هنرجعلك على الرقم اللي كتبته.', 'ok');
+            form.reset();
+            coords = null;
+            if (locBtn) locBtn.textContent = 'حدد موقعي';
+            if (locState) locState.textContent = 'الموقع اختياري. لو وافقت، بيتبعت مع الطلب عشان نوصل أسرع، ولو رفضت اكتب المنطقة.';
+        }).catch(function () {
+            say('مش قادرين نسجل الطلب دلوقتي. جرّب تاني، أو كلّمنا على واتساب من صفحة التواصل.', 'err');
+        }).then(function () {
+            sending = false;
+            submitBtn.disabled = false;
+        });
+    });
+})();

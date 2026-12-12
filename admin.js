@@ -302,6 +302,141 @@
         return out;
     }
 
+
+    /* ---------- visit requests ---------- */
+
+    var REQUESTS = CONFIG.requestsTable || 'a11_requests';
+
+    function loadRequests(session) {
+        var list = $('requests-list');
+        var status = $('requests-status');
+        if (!list) return;
+        list.innerHTML = '';
+        say(status, 'بنجيب الطلبات...', 'ok');
+        return fetch(api('/rest/v1/' + REQUESTS + '?select=*&order=created_at.desc&limit=100'), {
+            headers: authHeaders(session)
+        }).then(function (res) {
+            if (!res.ok) throw new Error('read ' + res.status);
+            return res.json();
+        }).then(function (rows) {
+            if (!Array.isArray(rows) || !rows.length) {
+                say(status, 'مفيش طلبات لسه.', 'ok');
+                return;
+            }
+            say(status, rows.length + ' طلب.', 'ok');
+            rows.forEach(function (row) { list.appendChild(requestCard(session, row)); });
+        }).catch(function (error) {
+            say(status, 'مش قادر أجيب الطلبات: ' + error.message, 'err');
+        });
+    }
+
+    function requestCard(session, row) {
+        var wrap = document.createElement('div');
+        wrap.className = 'request-item';
+
+        var head = document.createElement('div');
+        head.className = 'request-head';
+        var title = document.createElement('b');
+        title.textContent = text(row.name) || 'من غير اسم';
+        var when = document.createElement('span');
+        when.className = 'request-when';
+        when.textContent = formatWhen(row.created_at);
+        head.appendChild(title);
+        head.appendChild(when);
+        wrap.appendChild(head);
+
+        var rows = [
+            ['الموبايل', text(row.phone)],
+            ['الخدمة', text(row.service)],
+            ['المنطقة', text(row.area)],
+            ['الوصف', text(row.details)],
+            ['الصفحة', text(row.source_page)]
+        ];
+        rows.forEach(function (pair) {
+            if (!pair[1]) return;
+            var line = document.createElement('div');
+            line.className = 'request-line';
+            var k = document.createElement('span');
+            k.textContent = pair[0] + ': ';
+            var v = document.createElement('span');
+            if (pair[0] === 'الموبايل') {
+                var a = document.createElement('a');
+                a.href = 'tel:' + digits(pair[1]);
+                a.textContent = pair[1];
+                v.appendChild(a);
+            } else {
+                v.textContent = pair[1];
+            }
+            line.appendChild(k);
+            line.appendChild(v);
+            wrap.appendChild(line);
+        });
+
+        if (row.lat && row.lng) {
+            var map = document.createElement('div');
+            map.className = 'request-line';
+            var a2 = document.createElement('a');
+            a2.href = 'https://maps.google.com/?q=' + row.lat + ',' + row.lng;
+            a2.target = '_blank';
+            a2.rel = 'noopener';
+            a2.textContent = 'افتح الموقع على الخريطة';
+            map.appendChild(a2);
+            wrap.appendChild(map);
+        }
+
+        var foot = document.createElement('div');
+        foot.className = 'request-foot';
+        var select = document.createElement('select');
+        [['new', 'جديد'], ['contacted', 'اتكلمنا'], ['done', 'خلص']].forEach(function (opt) {
+            var o = document.createElement('option');
+            o.value = opt[0];
+            o.textContent = opt[1];
+            if (text(row.status) === opt[0]) o.selected = true;
+            select.appendChild(o);
+        });
+        var note = document.createElement('span');
+        note.className = 'request-note';
+        select.addEventListener('change', function () {
+            select.disabled = true;
+            setRequestStatus(session, row.id, select.value).then(function () {
+                note.textContent = 'اتحدث';
+                select.disabled = false;
+            }).catch(function (error) {
+                note.textContent = 'مش اتحفظ: ' + error.message;
+                select.disabled = false;
+            });
+        });
+        foot.appendChild(select);
+        foot.appendChild(note);
+        wrap.appendChild(foot);
+        return wrap;
+    }
+
+    function setRequestStatus(session, id, status) {
+        return fetch(api('/rest/v1/' + REQUESTS + '?id=eq.' + encodeURIComponent(id)), {
+            method: 'PATCH',
+            headers: authHeaders(session, {
+                'Content-Type': 'application/json',
+                Prefer: 'return=minimal'
+            }),
+            body: JSON.stringify({ status: status })
+        }).then(function (res) {
+            if (!res.ok) throw new Error('update ' + res.status);
+            return true;
+        });
+    }
+
+    function formatWhen(value) {
+        if (!value) return '';
+        var d = new Date(value);
+        if (isNaN(d.getTime())) return text(value);
+        try {
+            return d.toLocaleString('ar-EG', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+            return d.toISOString().slice(0, 16).replace('T', ' ');
+        }
+    }
+
     /* ---------- views ---------- */
 
     function showEditor(session) {
@@ -309,6 +444,7 @@
         hide($('auth-card'));
         show($('editor'));
         $('who').textContent = session.email || CONFIG.adminEmail || '';
+        loadRequests(session);
         readContent(session).then(function (saved) {
             state.content = merged(saved || {});
             fillForm(state.content);

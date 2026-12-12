@@ -58,6 +58,7 @@
     };
 
     function render(content) {
+        window.ADWAA_CONTENT = content;
         var brand = text(content.brand) || DEFAULTS.brand;
         var tagline = text(content.tagline) || DEFAULTS.tagline;
         var message = pageMessages[PAGE] || pageMessages.home;

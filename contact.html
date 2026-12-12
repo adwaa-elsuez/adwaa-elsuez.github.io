@@ -46,6 +46,51 @@
             </div>
         </section>
 
+
+        <section id="request">
+            <div class="wrap">
+                <div class="section-head">
+                    <span class="kicker">طلب زيارة</span>
+                    <h2>اكتب بياناتك وإحنا نوصلك</h2>
+                    <p>الطلب بيتسجل عندنا الأول، وبعدها بنفتحلك واتساب برسالة جاهزة فيها نفس البيانات.</p>
+                </div>
+                <form class="request-card" id="request-form" novalidate>
+                    <div class="row-2">
+                        <label>الاسم
+                            <input id="r-name" type="text" maxlength="80" autocomplete="name" required>
+                        </label>
+                        <label>الموبايل
+                            <input id="r-phone" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel" placeholder="01xxxxxxxxx" required>
+                        </label>
+                    </div>
+                    <label>نوع الخدمة
+                        <select id="r-service" required>
+                            <option value="">اختار الخدمة</option>
+                        </select>
+                    </label>
+                    <div class="loc-field">
+                        <div class="row-2">
+                            <label>اللوكيشن
+                                <input id="r-area" type="text" maxlength="120" placeholder="المنطقة أو أقرب علامة">
+                            </label>
+                            <button type="button" class="btn-line" id="use-location">حدد موقعي</button>
+                        </div>
+                        <span class="hint" id="location-state">الموقع اختياري: بنسأل المتصفح لما تضغط «حدد موقعي». لو رفضت، اكتب المنطقة وإحنا نوصل.</span>
+                    </div>
+                    <label>وصف المشكلة (اختياري)
+                        <input id="r-details" type="text" maxlength="300" placeholder="سطر واحد: العطل أو الشغل المطلوب">
+                    </label>
+                    <div class="hp" aria-hidden="true">
+                        <label>سيب الخانة دي فاضية
+                            <input id="r-company" type="text" tabindex="-1" autocomplete="off">
+                        </label>
+                    </div>
+                    <button class="btn btn-primary" type="submit" id="r-submit">ابعت الطلب</button>
+                    <div class="status" id="request-status"></div>
+                </form>
+            </div>
+        </section>
+
         <section data-districts-section>
             <div class="wrap">
                 <div class="section-head">
@@ -115,5 +160,6 @@
     <script src="config.js"></script>
     <script src="defaults.js"></script>
     <script src="site.js"></script>
+    <script src="request.js"></script>
 </body>
 </html>

@@ -262,3 +262,29 @@ textarea { min-height: 70px; resize: vertical; }
     .contact-bar { display: flex; }
     body.has-contact-bar { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ---- visit request form ---- */
+.request-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 14px; }
+.request-card label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.request-card input, .request-card select, .request-card textarea {
+    font: inherit; font-weight: 400; color: var(--ink); background: #fbfaf6;
+    border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px; min-height: 48px; width: 100%;
+}
+.request-card textarea { min-height: 96px; resize: vertical; }
+.request-card .row-2 { display: grid; gap: 14px; }
+.request-card .btn { min-height: 52px; font-size: 17px; }
+.request-card .hint { font-size: 12.5px; color: var(--muted); font-weight: 400; line-height: 1.6; }
+.request-card .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.loc-field { display: grid; gap: 8px; align-content: start; }
+@media (min-width: 620px) { .request-card .row-2 { grid-template-columns: 1fr 1fr; } }
+
+/* ---- admin: visit requests ---- */
+.requests-list { display: grid; gap: 12px; margin-top: 12px; }
+.request-item { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #fbfaf6; display: grid; gap: 6px; }
+.request-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.request-when { font-size: 12.5px; color: var(--muted); }
+.request-line { font-size: 14px; line-height: 1.7; }
+.request-line a { color: var(--green); }
+.request-foot { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.request-foot select { font: inherit; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: #fff; }
+.request-note { font-size: 12.5px; color: var(--muted); }
