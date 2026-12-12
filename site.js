@@ -14,10 +14,19 @@
         return d;
     }
 
-    function waHref(content, message) {
-        var d = digits(content.whatsapp);
-        if (!d) return '';
-        return 'https://wa.me/' + d + '?text=' + encodeURIComponent(message || '');
+    function phoneList(content) {
+        var list = Array.isArray(content.phones) ? content.phones.filter(function (p) {
+            return p && digits(p.number);
+        }) : [];
+        if (!list.length && digits(content.whatsapp)) list = [{ number: content.whatsapp, label: '' }];
+        return list.map(function (p) {
+            return { number: digits(p.number), label: text(p.label) };
+        });
+    }
+
+    function waHrefFor(number, message) {
+        if (!number) return '';
+        return 'https://wa.me/' + number + '?text=' + encodeURIComponent(message || '');
     }
 
     function merge(base, saved) {
@@ -82,7 +91,9 @@
         var brand = text(content.brand) || DEFAULTS.brand;
         var tagline = text(content.tagline) || DEFAULTS.tagline;
         var message = pageMessages[PAGE] || pageMessages.home;
-        var wa = waHref(content, message);
+        var phones = phoneList(content);
+        var primary = phones.length ? phones[0].number : '';
+        var wa = waHrefFor(primary, message);
 
         document.querySelectorAll('[data-brand]').forEach(function (el) { el.textContent = brand; });
         document.querySelectorAll('[data-tagline]').forEach(function (el) { el.textContent = tagline; });
@@ -230,6 +241,42 @@
             if (!photos.length && el.getAttribute('data-gallery-section') === 'home') el.remove();
         });
 
+        // every saved number, with its own call and WhatsApp buttons
+        document.querySelectorAll('[data-phones]').forEach(function (el) {
+            el.innerHTML = '';
+            var section = el.closest('section');
+            if (!phones.length) { if (section) section.remove(); return; }
+            phones.forEach(function (p, index) {
+                var card = document.createElement('div');
+                card.className = 'phone-card';
+                var label = document.createElement('div');
+                label.className = 'phone-label';
+                label.textContent = p.label || (index === 0 ? 'الرقم الأساسي' : 'رقم تاني');
+                var num = document.createElement('div');
+                num.className = 'phone-number';
+                num.dir = 'ltr';
+                num.textContent = '+' + p.number;
+                var actions = document.createElement('div');
+                actions.className = 'phone-actions';
+                var call = document.createElement('a');
+                call.className = 'btn btn-ghost';
+                call.href = 'tel:+' + p.number;
+                call.textContent = 'اتصال';
+                var chat = document.createElement('a');
+                chat.className = 'btn btn-primary';
+                chat.href = waHrefFor(p.number, message);
+                chat.rel = 'noopener';
+                chat.target = '_blank';
+                chat.textContent = 'واتساب';
+                actions.appendChild(call);
+                actions.appendChild(chat);
+                card.appendChild(label);
+                card.appendChild(num);
+                card.appendChild(actions);
+                el.appendChild(card);
+            });
+        });
+
         // structured data, built only from facts that are actually saved
         var ld = {
             '@context': 'https://schema.org',
@@ -238,14 +285,14 @@
             description: tagline,
             areaServed: districts.map(function (d) { return { '@type': 'Place', name: text(d) + '، السويس' }; })
         };
-        if (digits(content.whatsapp)) ld.telephone = '+' + digits(content.whatsapp);
+        if (primary) ld.telephone = '+' + primary;
         var script = document.createElement('script');
         script.type = 'application/ld+json';
         script.textContent = JSON.stringify(ld);
         document.head.appendChild(script);
 
         // sticky mobile contact bar: only rendered when a number is saved, so it is never a dead button
-        var barNumber = digits(content.whatsapp);
+        var barNumber = primary;
         var oldBar = document.querySelector('.contact-bar');
         if (oldBar) oldBar.remove();
         document.body.classList.remove('has-contact-bar');
