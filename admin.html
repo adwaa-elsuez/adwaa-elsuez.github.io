@@ -6,7 +6,7 @@
     <title>لوحة تحكم أضواء السويس</title>
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#0e1b2c">
-    <link rel="stylesheet" href="style.css?v=2d940dd20c">
+    <link rel="stylesheet" href="style.css?v=9d7f26f507">
 </head>
 <body class="admin-body">
     <header class="site-header">
@@ -63,10 +63,12 @@
 
             <div class="admin-card">
                 <h2>الواتساب والضمان</h2>
-                <label>رقم الواتساب
-                    <input id="whatsapp" type="tel" dir="ltr" placeholder="201000000000">
-                    <span class="hint">بصيغة دولية من غير + ومن غير مسافات. لو فاضي، زراير الواتساب مش هتظهر في الموقع.</span>
-                </label>
+                <div>
+                    <div class="repeat-head"><span>أرقام التواصل</span>
+                        <button class="btn-line" type="button" id="add-phone">أضيف رقم</button></div>
+                    <div id="phones" style="display:grid;gap:12px;margin-top:10px"></div>
+                    <span class="hint">بصيغة دولية من غير + ومن غير مسافات. اللي فوق هو الأساسي: زراير الموقع كلها بتستخدمه. وكل الأرقام بتظهر في صفحة التواصل. لو المسحت الكل، زراير الواتساب والاتصال مش هتظهر.</span>
+                </div>
                 <div class="row-2">
                     <label>مدة الضمان
                         <input id="warranty" type="text" placeholder="سنة على الشغل">
@@ -190,7 +192,7 @@
     </main>
 
     <script src="config.js?v=ce2cd226b9"></script>
-    <script src="defaults.js?v=cd838ca4e8"></script>
-    <script src="admin.js?v=2b70770007"></script>
+    <script src="defaults.js?v=9cf4bce62f"></script>
+    <script src="admin.js?v=470bf51ce3"></script>
 </body>
 </html>
