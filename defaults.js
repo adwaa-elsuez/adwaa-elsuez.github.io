@@ -3,6 +3,7 @@ window.ADWAA_DEFAULTS = {
     tagline: 'كهربائي وتأسيس وصيانة في السويس',
     city: 'السويس',
     whatsapp: '',
+    phones: [],
     warranty: '',
     hours: '',
     night_calls: '',
