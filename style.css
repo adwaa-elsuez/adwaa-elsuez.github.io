@@ -333,6 +333,11 @@ textarea { min-height: 70px; resize: vertical; }
 .request-card .addr-row .btn-line { min-height: 48px; white-space: nowrap; }
 @media (min-width: 620px) { .request-card .row-2 { grid-template-columns: 1fr 1fr; } }
 
+/* ---- request form: location guidance ---- */
+.loc-hint { display: block; line-height: 1.75; }
+.loc-hint.loc-warn { color: #8a5a12; background: #fdf3e2; border: 1px solid #f0dfc0; border-radius: 10px; padding: 10px 12px; }
+.loc-hint.loc-ok { color: #1f5c4b; background: #e8f3ee; border: 1px solid #cfe6da; border-radius: 10px; padding: 10px 12px; }
+
 /* ---- admin: visit requests ---- */
 .requests-list { display: grid; gap: 12px; margin-top: 12px; }
 .request-item { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #fbfaf6; display: grid; gap: 6px; }
