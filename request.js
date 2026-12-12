@@ -100,25 +100,51 @@
         return digits(content.whatsapp || '');
     }
 
-    if (locBtn) {
-        locBtn.addEventListener('click', function () {
-            if (!navigator.geolocation) {
-                if (locState) locState.textContent = 'المتصفح مش بيدعم تحديد الموقع. اكتب المنطقة وإحنا نوصل.';
+    var ANDROID_HELP = 'المتصفح رفض الموقع. على أندرويد: دوس على علامة القفل جنب العنوان فوق، واختار «الموقع» واسمح، وشوف كمان مفتاح الموقع في التليفون مفتوح. على آيفون: الإعدادات ← سفاري ← الموقع، واختار «اسأل» أو «اسمح».';
+    var OFF_HELP = 'مسموح لنا نعرف موقعك، بس التليفون مش لاقيه. اتأكد إن مفتاح الموقع في تليفونك مفتوح، وبعدين جرّب تاني.';
+    var OK_TEXT = 'تمام، وصلنا موقعك. تقدر تبعت الطلب، ولو حبيت تحدده تاني اضغط الزرار.';
+    var ADDRESS_ENOUGH = ' المنطقة والشارع فوق بيكفوا، وتقدر تبعت من غير الموقع.';
+    var attempts = 0;
+
+    function locSay(message, kind) {
+        if (!locState) return;
+        locState.textContent = message;
+        locState.className = 'hint loc-hint ' + (kind || '');
+    }
+
+    function askPosition(retryLeft) {
+        if (!navigator.geolocation) {
+            locSay(ANDROID_HELP + ADDRESS_ENOUGH, 'loc-warn');
+            if (locBtn) { locBtn.disabled = false; locBtn.textContent = 'جرّب تاني'; }
+            return;
+        }
+        locBtn.disabled = true;
+        locBtn.textContent = 'بندور على موقعك...';
+        locSay('بنسأل المتصفح عن موقعك، لو ظهرت رسالة اسمح بالموقع.', '');
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            attempts = 0;
+            locBtn.disabled = false;
+            locBtn.textContent = 'تم تحديد الموقع';
+            locSay(OK_TEXT, 'loc-ok');
+        }, function (error) {
+            var code = error && error.code;
+            if ((code === 2 || code === 3) && retryLeft > 0) {
+                locSay('مش لاقيين الموقع، بنحاول تاني...', '');
+                window.setTimeout(function () { askPosition(retryLeft - 1); }, 1200);
                 return;
             }
-            locBtn.disabled = true;
-            if (locState) locState.textContent = 'بنسأل المتصفح عن موقعك...';
-            navigator.geolocation.getCurrentPosition(function (pos) {
-                coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                locBtn.disabled = false;
-                locBtn.textContent = 'تم تحديد الموقع';
-                if (locState) locState.textContent = 'موقعك هيتسجل مع الطلب. لو مش عايز، اضغط تاني وامسحه.';
-            }, function () {
-                coords = null;
-                locBtn.disabled = false;
-                locBtn.textContent = 'حدد موقعي بالظبط (اختياري)';
-                if (locState) locState.textContent = 'مفيش مشكلة، المنطقة والشارع بيكفوا. لو عايز تجرب تاني، اضغط الزرار.';
-            }, { timeout: 8000, maximumAge: 60000 });
+            locBtn.disabled = false;
+            locBtn.textContent = 'جرّب تاني';
+            if (code === 1) locSay(ANDROID_HELP + ADDRESS_ENOUGH, 'loc-warn');
+            else locSay(OFF_HELP + ADDRESS_ENOUGH, 'loc-warn');
+        }, { timeout: 8000, maximumAge: 60000, enableHighAccuracy: false });
+    }
+
+    if (locBtn) {
+        locBtn.addEventListener('click', function () {
+            attempts += 1;
+            askPosition(2);
         });
     }
 
