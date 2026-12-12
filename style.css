@@ -291,6 +291,31 @@ textarea { min-height: 70px; resize: vertical; }
     .wa-fab { animation: none; opacity: 1; transform: none; }
 }
 
+/* ---- admin on a phone: every block stacks, nothing runs off the screen ---- */
+@media (max-width: 560px) {
+    .admin-main { width: calc(100% - 24px); margin: 16px auto 40px; gap: 14px; }
+    .admin-card { padding: 16px 14px; border-radius: 14px; gap: 12px; }
+    .admin-card h2 { font-size: 16px; }
+    .admin-card p { font-size: 13px; }
+    .signed-in { flex-wrap: wrap; }
+    .signed-in span { overflow-wrap: anywhere; }
+    .request-head { flex-wrap: wrap; gap: 4px; }
+    .request-line { overflow-wrap: anywhere; }
+    .request-foot { flex-wrap: wrap; }
+    .request-foot > * { flex: 1 1 auto; }
+    .request-item .btn-line { width: 100%; min-height: 46px; }
+    .article-actions { display: grid; gap: 10px; }
+    .article-actions button { width: 100%; min-height: 48px; }
+    #article-editor .row-2 { grid-template-columns: 1fr; }
+    #a-body { min-height: 320px; font-size: 15px; line-height: 1.85; }
+    .admin-body input, .admin-body textarea, .admin-body select { font-size: 16px; }
+    .admin-photo { grid-template-columns: 76px 1fr; }
+    .admin-photo img { width: 76px; height: 62px; }
+    .repeat-head { flex-wrap: wrap; gap: 8px; }
+    .repeat-head .btn-line { min-height: 40px; }
+    .hint, .status { overflow-wrap: anywhere; }
+}
+
 /* ---- visit request form ---- */
 .request-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 14px; }
 .request-card label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
