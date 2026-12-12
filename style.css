@@ -316,6 +316,18 @@ textarea { min-height: 70px; resize: vertical; }
     .hint, .status { overflow-wrap: anywhere; }
 }
 
+/* ---- contact page: every saved number ---- */
+.phones-section { padding: 28px 0 6px; }
+.section-title { font-size: 18px; margin-bottom: 14px; }
+.phones { display: grid; gap: 12px; }
+.phone-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; }
+.phone-label { font-size: 12.5px; color: var(--muted); }
+.phone-number { font-size: 19px; font-weight: 700; letter-spacing: .4px; color: var(--ink); }
+.phone-actions { display: flex; gap: 10px; }
+.phone-actions .btn { flex: 1 1 0; min-height: 46px; font-size: 15px; }
+.phone-actions .btn-ghost { border-color: #d8d2c6; color: var(--ink); }
+@media (min-width: 720px) { .phones { grid-template-columns: repeat(2, 1fr); } }
+
 /* ---- visit request form ---- */
 .request-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 14px; }
 .request-card label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
