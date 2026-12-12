@@ -57,6 +57,26 @@
         contact: 'السلام عليكم، عايز أكلّم حد عن شغل كهرباء في السويس.'
     };
 
+    function requestHref() {
+        var nav = document.querySelector('.nav a[href$="contact.html#request"], .footer-nav a[href$="contact.html#request"]');
+        return nav ? nav.getAttribute('href') : 'contact.html#request';
+    }
+
+    // keeps the floating button above the sticky bar and clear of the footer's last line
+    function placeFab(fab, bar) {
+        if (!fab || !bar) return;
+        var barVisible = window.getComputedStyle(bar).display !== 'none';
+        var barH = barVisible ? Math.round(bar.getBoundingClientRect().height) : 0;
+        var bottom = barH ? barH + 12 : 24;
+        fab.style.bottom = bottom + 'px';
+        var footer = document.querySelector('.site-footer');
+        if (footer) {
+            var bodyPad = parseFloat(window.getComputedStyle(document.body).paddingBottom) || 0;
+            var need = bottom + 56 + 12 - bodyPad;
+            footer.style.paddingBottom = Math.max(28, Math.round(need)) + 'px';
+        }
+    }
+
     function render(content) {
         window.ADWAA_CONTENT = content;
         var brand = text(content.brand) || DEFAULTS.brand;
@@ -233,16 +253,27 @@
             call.className = 'contact-bar-btn contact-bar-call';
             call.href = 'tel:+' + barNumber;
             call.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.2 1.1l-2.3 1.9z"/></svg><span>اتصال</span>';
-            var wabtn = document.createElement('a');
-            wabtn.className = 'contact-bar-btn contact-bar-wa';
-            wabtn.href = wa || ('https://wa.me/' + barNumber);
-            wabtn.rel = 'noopener';
-            wabtn.target = '_blank';
-            wabtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.1-.3 0-.5l-.7-1.6c-.1-.3-.3-.3-.5-.3h-.5c-.2 0-.5.1-.7.4-.3.3-.9 1-.9 2.3 0 1.3 1 2.6 1.1 2.8.1.2 1.8 2.9 4.5 3.9 2.2.8 2.6.7 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"/></svg><span>واتساب</span>';
+            var req = document.createElement('a');
+            req.className = 'contact-bar-btn contact-bar-request';
+            req.href = requestHref();
+            req.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v18l-7-4-7 4V4a2 2 0 0 1 2-2zm2 4v2h6V6H9zm0 4v2h6v-2H9z"/></svg><span>اطلب زيارة</span>';
             bar.appendChild(call);
-            bar.appendChild(wabtn);
+            bar.appendChild(req);
             document.body.appendChild(bar);
             document.body.classList.add('has-contact-bar');
+
+            // floating WhatsApp button: bottom-left, lifted clear of the bar so the two never touch
+            var fab = document.createElement('a');
+            fab.className = 'wa-fab';
+            fab.href = wa || ('https://wa.me/' + barNumber);
+            fab.setAttribute('rel', 'noopener');
+            fab.setAttribute('target', '_blank');
+            fab.setAttribute('aria-label', 'كلّمنا على واتساب');
+            fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.1-.3 0-.5l-.7-1.6c-.1-.3-.3-.3-.5-.3h-.5c-.2 0-.5.1-.7.4-.3.3-.9 1-.9 2.3 0 1.3 1 2.6 1.1 2.8.1.2 1.8 2.9 4.5 3.9 2.2.8 2.6.7 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"/></svg><span>واتساب</span>';
+            document.body.appendChild(fab);
+            document.body.classList.add('has-wa-fab');
+            placeFab(fab, bar);
+            window.addEventListener('resize', function () { placeFab(fab, bar); });
         }
 
         // mobile nav
