@@ -257,10 +257,38 @@ textarea { min-height: 70px; resize: vertical; }
 }
 .contact-bar-btn svg { width: 21px; height: 21px; fill: currentColor; flex: none; }
 .contact-bar-call { background: #1e2c41; color: #fff; border: 1px solid rgba(255, 255, 255, .28); }
-.contact-bar-wa { background: #1f9d55; color: #fff; }
+.contact-bar-request { background: var(--amber); color: #14202e; }
 @media (max-width: 820px) {
     .contact-bar { display: flex; }
     body.has-contact-bar { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---- floating WhatsApp button (rendered by site.js only when a number is saved) ---- */
+.wa-fab {
+    position: fixed;
+    left: 16px;
+    bottom: 24px;
+    z-index: 90;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #25d366;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(6, 14, 26, .26), 0 2px 6px rgba(6, 14, 26, .18);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    opacity: 0;
+    transform: scale(.72);
+    animation: wa-fab-in .32s cubic-bezier(.22, .8, .3, 1) .35s forwards;
+}
+.wa-fab svg { width: 30px; height: 30px; fill: currentColor; display: block; }
+.wa-fab:active { background: #1eb85a; }
+@keyframes wa-fab-in { to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+    .wa-fab { animation: none; opacity: 1; transform: none; }
 }
 
 /* ---- visit request form ---- */
