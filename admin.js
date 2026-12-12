@@ -440,11 +440,18 @@
             method: 'PATCH',
             headers: authHeaders(session, {
                 'Content-Type': 'application/json',
-                Prefer: 'return=minimal'
+                Prefer: 'return=representation'
             }),
             body: JSON.stringify({ status: status })
         }).then(function (res) {
-            if (!res.ok) throw new Error('update ' + res.status);
+            if (!res.ok) {
+                return res.text().then(function (body) {
+                    throw new Error('update ' + res.status + ' ' + body.slice(0, 160));
+                });
+            }
+            return res.json();
+        }).then(function (rows) {
+            if (!Array.isArray(rows) || !rows.length) throw new Error('مفيش صف اتحدث');
             return true;
         });
     }
@@ -452,9 +459,20 @@
     function deleteRequest(session, id) {
         return fetch(api('/rest/v1/' + REQUESTS + '?id=eq.' + encodeURIComponent(id)), {
             method: 'DELETE',
-            headers: authHeaders(session, { Prefer: 'return=minimal' })
+            headers: authHeaders(session, {
+                'Content-Type': 'application/json',
+                Prefer: 'return=representation'
+            })
         }).then(function (res) {
-            if (!res.ok) throw new Error('delete ' + res.status);
+            if (!res.ok) {
+                return res.text().then(function (body) {
+                    throw new Error('delete ' + res.status + ' ' + body.slice(0, 160));
+                });
+            }
+            return res.json();
+        }).then(function (rows) {
+            // a policy can answer 204 while deleting nothing, so demand the row back
+            if (!Array.isArray(rows) || !rows.length) throw new Error('مفيش صف اتمسح');
             return true;
         });
     }
