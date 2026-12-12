@@ -207,6 +207,39 @@
         return wrap;
     }
 
+    function phoneRow(phone, index) {
+        var wrap = document.createElement('div');
+        wrap.className = 'repeat-item';
+        wrap.innerHTML =
+            '<div class="repeat-head"><span class="phone-pos"></span>' +
+            '<span style="display:flex;gap:8px">' +
+            '<button type="button" class="btn-line" data-top>خليه الأساسي</button>' +
+            '<button type="button" class="btn-line" data-remove>حذف</button></span></div>' +
+            '<div class="row-2"><label>الرقم<input data-k="number" type="tel" dir="ltr" placeholder="201000000000"></label>' +
+            '<label>اسم اختياري<input data-k="label" type="text" placeholder="واتساب أساسي، للمكالمات"></label></div>';
+        wrap.querySelector('[data-k="number"]').value = text(phone.number);
+        wrap.querySelector('[data-k="label"]').value = text(phone.label);
+        wrap.querySelector('.phone-pos').textContent = index === 0 ? 'الأساسي' : 'رقم ' + (index + 1);
+        wrap.querySelector('[data-remove]').addEventListener('click', function () {
+            wrap.remove();
+            refreshPhonePositions();
+        });
+        wrap.querySelector('[data-top]').addEventListener('click', function () {
+            var list = $('phones');
+            list.insertBefore(wrap, list.firstChild);
+            refreshPhonePositions();
+        });
+        return wrap;
+    }
+
+    function refreshPhonePositions() {
+        var rows = document.querySelectorAll('#phones .repeat-item');
+        rows.forEach(function (row, index) {
+            var tag = row.querySelector('.phone-pos');
+            if (tag) tag.textContent = index === 0 ? 'الأساسي' : 'رقم ' + (index + 1);
+        });
+    }
+
     function photoRow(photo) {
         var wrap = document.createElement('div');
         wrap.className = 'repeat-item';
@@ -231,7 +264,11 @@
         $('brand').value = text(content.brand) || DEFAULTS.brand;
         $('tagline').value = text(content.tagline) || DEFAULTS.tagline;
         $('city').value = text(content.city) || DEFAULTS.city;
-        $('whatsapp').value = text(content.whatsapp);
+        var phones = Array.isArray(content.phones) ? content.phones.filter(function (p) { return p && text(p.number); }) : [];
+        if (!phones.length && text(content.whatsapp)) phones = [{ number: content.whatsapp, label: '' }];
+        var phoneBox = $('phones');
+        phoneBox.innerHTML = '';
+        phones.forEach(function (p, i) { phoneBox.appendChild(phoneRow(p, i)); });
         $('warranty').value = text(content.warranty);
         $('hours').value = text(content.hours);
         $('night').value = text(content.night_calls);
@@ -254,6 +291,21 @@
         (Array.isArray(content.photos) ? content.photos : []).forEach(function (p) {
             photos.appendChild(photoRow(p));
         });
+    }
+
+    function collectPhones() {
+        var out = [];
+        document.querySelectorAll('#phones .repeat-item').forEach(function (row) {
+            var number = digits(row.querySelector('[data-k="number"]').value);
+            if (!number) return;
+            out.push({ number: number, label: text(row.querySelector('[data-k="label"]').value) });
+        });
+        return out;
+    }
+
+    function firstPhoneNumber() {
+        var list = collectPhones();
+        return list.length ? list[0].number : '';
     }
 
     function collect() {
@@ -290,7 +342,8 @@
             brand: text($('brand').value) || DEFAULTS.brand,
             tagline: text($('tagline').value) || DEFAULTS.tagline,
             city: text($('city').value) || DEFAULTS.city,
-            whatsapp: text($('whatsapp').value),
+            whatsapp: firstPhoneNumber(),
+            phones: collectPhones(),
             warranty: text($('warranty').value),
             hours: text($('hours').value),
             night_calls: text($('night').value),
@@ -762,6 +815,12 @@
 
         $('add-service').addEventListener('click', function () {
             $('services').appendChild(serviceRow({ title: '', line: '', href: 'contact.html' }, $('services').children.length));
+        });
+
+        $('add-phone').addEventListener('click', function () {
+            var list = $('phones');
+            list.appendChild(phoneRow({ number: '', label: '' }, list.children.length));
+            refreshPhonePositions();
         });
 
         $('add-price').addEventListener('click', function () {
