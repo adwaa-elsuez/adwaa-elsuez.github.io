@@ -488,6 +488,189 @@
         }
     }
 
+    /* ---------- articles ---------- */
+
+    var ARTICLES = CONFIG.articlesTable || 'a11_articles';
+
+    function loadArticles(session) {
+        var list = $('articles-list');
+        if (!list) return Promise.resolve();
+        list.innerHTML = '';
+        say($('articles-status'), 'بنجيب المقالات...', 'ok');
+        return fetch(api('/rest/v1/' + ARTICLES + '?select=slug,title,status,published_at,sort_order&order=sort_order.asc'), {
+            headers: authHeaders(session)
+        }).then(function (res) {
+            if (!res.ok) throw new Error('read ' + res.status);
+            return res.json();
+        }).then(function (rows) {
+            state.articles = rows || [];
+            if (!state.articles.length) {
+                say($('articles-status'), 'مفيش مقالات لسه.', 'ok');
+                return;
+            }
+            say($('articles-status'), state.articles.length + ' مقال.', 'ok');
+            state.articles.forEach(function (row) { list.appendChild(articleCard(session, row)); });
+        }).catch(function (error) {
+            say($('articles-status'), 'مش قادر أجيب المقالات: ' + error.message, 'err');
+        });
+    }
+
+    function articleCard(session, row) {
+        var wrap = document.createElement('div');
+        wrap.className = 'request-item';
+        var head = document.createElement('div');
+        head.className = 'request-head';
+        var title = document.createElement('b');
+        title.textContent = text(row.title) || row.slug;
+        var when = document.createElement('span');
+        when.className = 'request-when';
+        when.textContent = (row.status === 'published' ? 'منشور' : 'مسودة') +
+            (row.published_at ? ' · ' + text(row.published_at) : '');
+        head.appendChild(title);
+        head.appendChild(when);
+        wrap.appendChild(head);
+
+        var line = document.createElement('div');
+        line.className = 'request-line';
+        line.textContent = 'articles/' + row.slug + '.html';
+        wrap.appendChild(line);
+
+        var foot = document.createElement('div');
+        foot.className = 'request-foot';
+        var open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'btn-line';
+        open.textContent = 'افتح للتعديل';
+        open.addEventListener('click', function () { openArticle(session, row.slug); });
+        foot.appendChild(open);
+        wrap.appendChild(foot);
+        return wrap;
+    }
+
+    function openArticle(session, slug) {
+        show($('article-editor'));
+        state.editingSlug = slug || null;
+        $('article-editor-title').textContent = slug ? 'تعديل مقال' : 'مقال جديد';
+        $('article-delete').style.display = slug ? '' : 'none';
+        say($('article-status'), '', 'ok');
+        if (!slug) {
+            fillArticle({});
+            return Promise.resolve();
+        }
+        return fetch(api('/rest/v1/' + ARTICLES + '?slug=eq.' + encodeURIComponent(slug) + '&select=*'), {
+            headers: authHeaders(session)
+        }).then(function (res) {
+            if (!res.ok) throw new Error('read ' + res.status);
+            return res.json();
+        }).then(function (rows) {
+            if (!rows.length) throw new Error('المقال مش موجود');
+            fillArticle(rows[0]);
+        }).catch(function (error) {
+            say($('article-status'), 'مش قادر أفتح المقال: ' + error.message, 'err');
+        });
+    }
+
+    function fillArticle(a) {
+        $('a-title').value = text(a.title);
+        $('a-desc').value = text(a.description);
+        $('a-excerpt').value = text(a.excerpt);
+        $('a-slug').value = text(a.slug);
+        $('a-date').value = text(a.published_at).slice(0, 10);
+        $('a-status').value = text(a.status) === 'published' ? 'published' : 'draft';
+        $('a-cover').value = text(a.cover_url);
+        $('a-cover-alt').value = text(a.cover_alt);
+        $('a-keywords').value = text(a.keywords);
+        $('a-body').value = text(a.body);
+    }
+
+    function collectArticle() {
+        var title = text($('a-title').value);
+        var slug = text($('a-slug').value).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+        if (!title) return { error: 'اكتب عنوان المقال.' };
+        if (!slug) return { error: 'اكتب رابط المقال بحروف إنجليزي وأرقام وشرطات.' };
+        var date = text($('a-date').value);
+        return {
+            row: {
+                slug: slug,
+                title: title,
+                description: text($('a-desc').value),
+                excerpt: text($('a-excerpt').value),
+                keywords: text($('a-keywords').value),
+                cover_url: text($('a-cover').value),
+                cover_alt: text($('a-cover-alt').value),
+                body: $('a-body').value,
+                status: $('a-status').value === 'published' ? 'published' : 'draft',
+                published_at: date || null,
+                sort_order: nextSortOrder(slug),
+                updated_at: new Date().toISOString()
+            },
+            slug: slug
+        };
+    }
+
+    function nextSortOrder(slug) {
+        var list = state.articles || [];
+        var mine = list.filter(function (a) { return a.slug === slug; })[0];
+        if (mine) return mine.sort_order;
+        var max = 0;
+        list.forEach(function (a) { if (a.sort_order > max) max = a.sort_order; });
+        return max + 1;
+    }
+
+    function saveArticle(session) {
+        var built = collectArticle();
+        if (built.error) return Promise.reject(new Error(built.error));
+        var row = built.row;
+        var editing = state.editingSlug;
+        var url = api('/rest/v1/' + ARTICLES + '?on_conflict=slug');
+        var method = 'POST';
+        var body = [row];
+        if (editing) {
+            method = 'PATCH';
+            url = api('/rest/v1/' + ARTICLES + '?slug=eq.' + encodeURIComponent(editing));
+            body = row;
+        }
+        return fetch(url, {
+            method: method,
+            headers: authHeaders(session, {
+                'Content-Type': 'application/json',
+                Prefer: 'resolution=merge-duplicates,return=representation'
+            }),
+            body: JSON.stringify(body)
+        }).then(function (res) {
+            if (!res.ok) {
+                return res.text().then(function (t) {
+                    throw new Error('save ' + res.status + ' ' + t.slice(0, 160));
+                });
+            }
+            return res.json();
+        }).then(function (rows) {
+            if (!Array.isArray(rows) || !rows.length) throw new Error('مفيش صف اتحفظ');
+            state.editingSlug = row.slug;
+            return row.slug;
+        });
+    }
+
+    function deleteArticle(session, slug) {
+        return fetch(api('/rest/v1/' + ARTICLES + '?slug=eq.' + encodeURIComponent(slug)), {
+            method: 'DELETE',
+            headers: authHeaders(session, {
+                'Content-Type': 'application/json',
+                Prefer: 'return=representation'
+            })
+        }).then(function (res) {
+            if (!res.ok) {
+                return res.text().then(function (t) {
+                    throw new Error('delete ' + res.status + ' ' + t.slice(0, 160));
+                });
+            }
+            return res.json();
+        }).then(function (rows) {
+            if (!Array.isArray(rows) || !rows.length) throw new Error('مفيش صف اتمسح');
+            return true;
+        });
+    }
+
     /* ---------- views ---------- */
 
     function showEditor(session) {
@@ -496,6 +679,7 @@
         show($('editor'));
         $('who').textContent = session.email || CONFIG.adminEmail || '';
         loadRequests(session);
+        loadArticles(session);
         readContent(session).then(function (saved) {
             state.content = merged(saved || {});
             fillForm(state.content);
@@ -581,6 +765,45 @@
 
         $('add-price').addEventListener('click', function () {
             $('prices').appendChild(priceRow({ label: '', value: '' }));
+        });
+
+        $('article-new').addEventListener('click', function () {
+            validSession().then(function (session) { openArticle(session, null); });
+        });
+
+        $('article-close').addEventListener('click', function () {
+            hide($('article-editor'));
+        });
+
+        $('article-save').addEventListener('click', function () {
+            say($('article-status'), 'بيتحفظ...', 'ok');
+            validSession().then(function (session) {
+                return saveArticle(session).then(function (slug) {
+                    return loadArticles(session).then(function () { return slug; });
+                });
+            }).then(function () {
+                say($('article-status'), 'اتحفظ. الموقع هيتحدث خلال عشر دقايق تقريبًا.', 'ok');
+            }).catch(function (error) {
+                say($('article-status'), 'مش اتحفظ: ' + error.message, 'err');
+            });
+        });
+
+        $('article-delete').addEventListener('click', function () {
+            var slug = state.editingSlug;
+            if (!slug) return;
+            if (!window.confirm('تمسح المقال ده؟ الصفحة وكارتها وحطتها في خريطة الموقع هيتمسحوا.')) return;
+            say($('article-status'), 'بيمسح...', 'ok');
+            validSession().then(function (session) {
+                return deleteArticle(session, slug).then(function () {
+                    state.editingSlug = null;
+                    hide($('article-editor'));
+                    return loadArticles(session);
+                });
+            }).then(function () {
+                say($('article-status'), 'اتمسح. الموقع هيتحدث خلال عشر دقايق تقريبًا.', 'ok');
+            }).catch(function (error) {
+                say($('article-status'), 'مش اتمسح: ' + error.message, 'err');
+            });
         });
 
         $('photo-input').addEventListener('change', function (event) {
