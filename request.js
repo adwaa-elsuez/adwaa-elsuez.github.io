@@ -106,21 +106,26 @@
         return digits(content.whatsapp || '');
     }
 
-    var ANDROID_HELP = 'المتصفح رفض الموقع. على أندرويد: دوس على علامة القفل جنب العنوان فوق، واختار «الموقع» واسمح، وشوف كمان مفتاح الموقع في التليفون مفتوح. على آيفون: الإعدادات ← سفاري ← الموقع، واختار «اسأل» أو «اسمح».';
-    var OFF_HELP = 'مسموح لنا نعرف موقعك، بس التليفون مش لاقيه. اتأكد إن مفتاح الموقع في تليفونك مفتوح، وبعدين جرّب تاني.';
+    var PERMISSION_HELP = 'المتصفح رفض الموقع: دوس على القفل جنب العنوان فوق واسمح. على آيفون: الإعدادات ← سفاري ← الموقع.';
+    var OFF_HELP = 'افتح قائمة الإشعارات من فوق الشاشة واسحب لتحت، ودوس أيقونة الموقع (GPS) لحد ما تبقى مفتوحة، وبعدين اضغط «جرّب تاني».';
+    var ADDRESS_LINE = 'أو اكتب المنطقة والشارع فوق وابعت على طول.';
     var OK_TEXT = 'تمام، وصلنا موقعك. تقدر تبعت الطلب، ولو حبيت تحدده تاني اضغط الزرار.';
-    var ADDRESS_ENOUGH = ' المنطقة والشارع فوق بيكفوا، وتقدر تبعت من غير الموقع.';
     var attempts = 0;
 
     function locSay(message, kind) {
         if (!locState) return;
-        locState.textContent = message;
+        if (kind === 'loc-warn') {
+            locState.innerHTML = '<span class="loc-line">' + message + '</span>' +
+                '<span class="loc-line loc-line-soft">' + ADDRESS_LINE + '</span>';
+        } else {
+            locState.textContent = message;
+        }
         locState.className = 'hint loc-hint ' + (kind || '');
     }
 
     function askPosition(retryLeft) {
         if (!navigator.geolocation) {
-            locSay(ANDROID_HELP + ADDRESS_ENOUGH, 'loc-warn');
+            locSay(PERMISSION_HELP, 'loc-warn');
             if (locBtn) { locBtn.disabled = false; locBtn.textContent = 'جرّب تاني'; }
             return;
         }
@@ -142,8 +147,8 @@
             }
             locBtn.disabled = false;
             locBtn.textContent = 'جرّب تاني';
-            if (code === 1) locSay(ANDROID_HELP + ADDRESS_ENOUGH, 'loc-warn');
-            else locSay(OFF_HELP + ADDRESS_ENOUGH, 'loc-warn');
+            if (code === 1) locSay(PERMISSION_HELP, 'loc-warn');
+            else locSay(OFF_HELP, 'loc-warn');
         }, { timeout: 8000, maximumAge: 60000, enableHighAccuracy: false });
     }
 
