@@ -139,6 +139,11 @@
         var services = Array.isArray(content.services) ? content.services.filter(function (s) { return text(s && s.title); }) : [];
         document.querySelectorAll('[data-services]').forEach(function (el) {
             el.innerHTML = '';
+            if (!services.length) {
+                var emptySection = el.closest('section');
+                if (emptySection) emptySection.remove();
+                return;
+            }
             services.forEach(function (s) {
                 var a = document.createElement('a');
                 a.className = 'card';
