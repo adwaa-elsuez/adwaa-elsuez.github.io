@@ -10,6 +10,10 @@
 
     function $(id) { return document.getElementById(id); }
     function text(v) { return (v === null || v === undefined) ? '' : String(v).trim(); }
+
+    function digits(value) {
+        return String(value || '').replace(/[^\d+]/g, '').replace(/^\+/, '');
+    }
     function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
     function api(path) { return String(CONFIG.supabaseUrl || '').replace(/\/$/, '') + path; }
