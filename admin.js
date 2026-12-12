@@ -782,7 +782,7 @@
                     return loadArticles(session).then(function () { return slug; });
                 });
             }).then(function () {
-                say($('article-status'), 'اتحفظ. الموقع هيتحدث خلال عشر دقايق تقريبًا.', 'ok');
+                say($('article-status'), 'اتحفظ في اللوحة. الموقع بيتحدث لما البناء يشتغل.', 'ok');
             }).catch(function (error) {
                 say($('article-status'), 'مش اتحفظ: ' + error.message, 'err');
             });
@@ -800,7 +800,7 @@
                     return loadArticles(session);
                 });
             }).then(function () {
-                say($('article-status'), 'اتمسح. الموقع هيتحدث خلال عشر دقايق تقريبًا.', 'ok');
+                say($('article-status'), 'اتمسح من اللوحة. الموقع بيتحدث لما البناء يشتغل.', 'ok');
             }).catch(function (error) {
                 say($('article-status'), 'مش اتمسح: ' + error.message, 'err');
             });
