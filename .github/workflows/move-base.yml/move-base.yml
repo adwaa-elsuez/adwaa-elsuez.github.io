@@ -1,0 +1,29 @@
+name: move site base
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: rewrite the site base in every tracked file
+        run: git ls-files -z | xargs -0 sed -i 's|https://mohamedsabryhassan12-blip.github.io/adwaa-elsuez|https://adwaa-elsuez.github.io|g'
+      - name: commit, and remove this one-off workflow
+        run: |
+          git rm -q .github/workflows/*move-base.yml
+          git config user.name "site-builder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing changed"
+            exit 0
+          fi
+          git commit -m "chore: move the site to adwaa-elsuez.github.io"
+          git push
