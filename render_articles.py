@@ -25,7 +25,7 @@ import urllib.request
 
 BRAND = 'أضواء السويس'
 TAGLINE = 'كهربائي وتأسيس وصيانة في السويس'
-SITE = 'https://mohamedsabryhassan12-blip.github.io/adwaa-elsuez'
+SITE = 'https://adwaa-elsuez.github.io'
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ART_DIR = os.path.join(ROOT, 'articles')
 

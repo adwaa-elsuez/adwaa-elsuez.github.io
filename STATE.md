@@ -6,7 +6,7 @@ How the أضواء السويس site is put together, written for someone who ha
 
 A static Arabic (Egyptian dialect) site for an electrician in Suez, Egypt. Plain HTML, CSS and JavaScript. No framework, no bundler, no server. GitHub Pages serves the files in this repository exactly as they are committed, at
 
-https://mohamedsabryhassan12-blip.github.io/adwaa-elsuez/
+https://adwaa-elsuez.github.io/
 
 Every page carries `<meta name="robots" content="noindex, nofollow">`, and `robots.txt` disallows only `/admin.html`. The noindex is deliberate: the site becomes indexable only when the owner settles the domain question.
 
