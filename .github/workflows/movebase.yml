@@ -17,8 +17,8 @@ jobs:
         run: git ls-files -z | xargs -0 sed -i 's|https://mohamedsabryhassan12-blip.github.io/adwaa-elsuez|https://adwaa-elsuez.github.io|g'
       - name: commit, and remove the one-off workflows
         run: |
-          git rm -rq .github/workflows/move-base.yml
-          git rm -q .github/workflows/movebase.yml
+          git rm -rqf .github/workflows/move-base.yml
+          git rm -qf .github/workflows/movebase.yml
           git config user.name "site-builder"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
